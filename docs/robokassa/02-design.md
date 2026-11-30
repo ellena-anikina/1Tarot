@@ -227,10 +227,13 @@ MD5(MerchantLogin:OutSum:InvId:Пароль#1:Shp_order=<hex>)
 С чеком:
 
 ```
-MD5(MerchantLogin:OutSum:InvId:Receipt:<URL-кодированный JSON>:Пароль#1:Shp_order=<hex>)
+MD5(MerchantLogin:OutSum:InvId:<URL-кодированный JSON>:Пароль#1:Shp_order=<hex>)
 ```
 
-Порядок важен. Если позже появится холдирование, между `Receipt` и паролем встанет `StepByStep`.
+В строку подписи попадает только значение чека: `Receipt` — название модификатора, а не отдельный сегмент.
+Так же собирает строку официальный SDK Robokassa (`ClassicPaymentService.Prepare`).
+
+Порядок важен. Если позже появится холдирование, между чеком и паролем встанет `StepByStep`.
 
 ### 4.5. Чек
 
@@ -476,7 +479,9 @@ Fail URL не считается доказательством неуплаты
 ```
 
 4. Подписать HS256 паролем №3.
-5. Отправить POST на `https://services.robokassa.ru/RefundService/Refund/Create`.
+5. Отправить POST на `https://services.robokassa.ru/RefundService/Refund/Create`. В теле — не объект,
+   а JSON-строка с JWT (`"eyJ…"`), заголовок `Content-Type: application/json`; так же вызывают Refund API
+   официальные SDK Robokassa.
 6. При `success: true`:
    - записать `invId` в список возвращённых на 30 дней;
    - вернуть `{ result: "refunded" }`.
@@ -639,10 +644,12 @@ orderToken?: string;
 
 - `src/lib/payments/robokassa.ts` — подписи, ссылка, разбор уведомлений, `OpStateExt`, возврат;
 - `src/lib/payments/robokassa-state.ts` — кэш подтверждений и список возвратов в памяти;
+- `src/lib/payments/notify.ts` — параметры уведомления из GET и POST-формы;
 - `src/app/api/payments/robokassa/result/route.ts`;
 - `src/app/api/payments/robokassa/success/route.ts`;
 - `src/app/api/payments/robokassa/fail/route.ts`;
 - `src/app/api/payments/robokassa/check/route.ts`;
+- `tests/payments/robokassa.test.ts` — автотесты подписей и токенов;
 - `docs/robokassa/03-test-checklist.md` — чек-лист перед запуском.
 
 Изменяемые:
@@ -678,9 +685,9 @@ orderToken?: string;
 ## 19. Что нужно от владелицы до начала кода
 
 1. [x] Выбрать MD5 в тестовом блоке кабинета — сделано 27.11.2026.
-2. Подтвердить, что боевые пароли №1, №2, №3 есть в кабинете.
-3. Не отправлять пароли в чат — только вставить в переменные Timeweb.
-4. Подключить «Робочеки СМЗ»: кабинет → «Фискализация» → «Самозанятые ФНС» → заявка → подтвердить запрос в «Мой налог».
+2. [x] Подтвердить, что боевые пароли №1, №2, №3 есть в кабинете — сделано 30.11.2026.
+3. [x] Не отправлять пароли в чат — только вставить в переменные Timeweb — сделано 30.11.2026.
+4. [x] Подключить «Робочеки СМЗ» — сделано 30.11.2026, текущее решение в кабинете. Перед первым боевым платежом проверить разрешение в «Мой налог» и чек после оплаты.
 5. [x] Вопросы поддержке закрыты решением владелицы 27.11.2026 — опираемся на документацию:
    - холдирование не включаем на первом запуске;
    - чек НПД формируют «Робочеки СМЗ», `Receipt` не передаём;

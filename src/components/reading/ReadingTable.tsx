@@ -49,6 +49,8 @@ interface Session {
   free: boolean;
   /** номер заказа, если дошло до оплаты */
   orderId?: string;
+  /** токен заказа Robokassa: нужен, чтобы проверить оплату после закрытия браузера */
+  orderToken?: string;
   /** подтверждение оплаты — с ним сервер откроет трактовку */
   proof?: string;
 }
@@ -60,8 +62,13 @@ const paidEntryId = (orderId: string) => `paid-${orderId}`;
 
 const RETURN_MESSAGES: Record<string, string> = {
   canceled: "Оплата не завершена. Карты сохранены — вернитесь к оплате, когда будете готовы.",
-  failed: "Банк не подтвердил платёж, деньги не списаны. Карты сохранены — попробуйте ещё раз.",
+  failed: "Банк не подтвердил платёж. Если деньги всё-таки списались, нажмите «Проверить оплату». Карты сохранены.",
+  pending:
+    "Оплата ещё подтверждается. Обычно это занимает несколько секунд. Если деньги уже списались, нажмите «Проверить оплату» через минуту.",
 };
+
+const PENDING_NOTICE =
+  "Оплата ещё не подтверждена. Если деньги списались, нажмите «Проверить оплату» через минуту — новый заказ создавать не нужно.";
 
 async function readEvents(body: ReadableStream<Uint8Array>, onEvent: (e: ReadingEvent) => void) {
   const reader = body.getReader();
@@ -93,6 +100,8 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
   /** бесплатных подсказок на сегодня; до чтения хранилища считаем, что подсказка есть */
   const [freeLeft, setFreeLeft] = useState(FREE_PER_DAY);
   const [payState, setPayState] = useState<PayState>({ status: "idle" });
+  /** проверяем оплату по токену заказа — без создания нового заказа */
+  const [checking, setChecking] = useState(false);
   const [payNotice, setPayNotice] = useState<string | null>(null);
   /** оплаченная трактовка не пришла — её можно запросить снова */
   const [retryable, setRetryable] = useState(false);
@@ -193,6 +202,7 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
     setActiveSlot(null);
     setDialogSlot(null);
     setPayState({ status: "idle" });
+    setChecking(false);
     setPayNotice(null);
     setRetryable(false);
     setBasic(false);
@@ -251,6 +261,7 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
       price: p.amount,
       free: false,
       orderId: p.orderId,
+      orderToken: p.orderToken,
       proof: p.proof,
     };
     setQuestion(p.question);
@@ -308,12 +319,17 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
         return;
       }
       const proof = params.get("proof");
+      const status = params.get("status") ?? "";
       if (proof) {
         const paid = { ...pending, proof };
         savePending(paid);
         restore(paid, null);
       } else {
-        restore(pending, RETURN_MESSAGES[params.get("status") ?? ""] ?? RETURN_MESSAGES.canceled);
+        restore(pending, RETURN_MESSAGES[status] ?? RETURN_MESSAGES.canceled);
+        // оплата могла пройти, а уведомление задержаться: проверяем сами, не создавая второй заказ
+        if ((status === "pending" || status === "failed") && pending.orderToken) {
+          window.setTimeout(() => void checkPaid(), 700);
+        }
       }
     }, 0);
     return () => window.clearTimeout(timer);
@@ -336,6 +352,7 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
         orderId?: string;
         amount?: number;
         confirmationUrl?: string;
+        orderToken?: string;
         error?: string;
       } | null;
       if (!res.ok || !data?.orderId || !data.confirmationUrl) {
@@ -349,12 +366,13 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
         spreadId: s.spreadId,
         cards,
         createdAt: new Date().toISOString(),
+        orderToken: data.orderToken,
       });
       if (!saved) {
         throw new Error("Браузер не дал сохранить расклад перед оплатой. Разрешите сайту хранить данные и попробуйте снова.");
       }
       dropUnpaidOrder();
-      sessionRef.current = { ...s, orderId: data.orderId };
+      sessionRef.current = { ...s, orderId: data.orderId, orderToken: data.orderToken };
       window.location.assign(data.confirmationUrl);
     } catch (err) {
       setPayState({
@@ -366,6 +384,52 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
               ? err.message
               : "Не удалось перейти к оплате.",
       });
+    }
+  }
+
+  /** Проверяет оплату по токену заказа: уведомление могло задержаться, а второй заказ создавать нельзя. */
+  async function checkPaid() {
+    const s = sessionRef.current;
+    if (!s.orderToken || !s.orderId) return;
+    setChecking(true);
+    setPayNotice(null);
+    try {
+      const res = await fetch("/api/payments/robokassa/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: s.orderToken }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        paid?: boolean;
+        proof?: string;
+        state?: "paid" | "pending" | "failed";
+        error?: string;
+      } | null;
+      if (!res.ok) throw new Error(data?.error ?? `Сервер ответил ошибкой ${res.status}. Попробуйте ещё раз.`);
+
+      if (data?.paid && data.proof) {
+        const pending = findPending(s.orderId);
+        if (pending) savePending({ ...pending, proof: data.proof });
+        sessionRef.current = { ...s, proof: data.proof };
+        setPhase("read");
+        void requestReading(pending?.cards ?? picked.map((i) => order[i]), data.proof);
+      } else {
+        setPayNotice(
+          data?.state === "failed"
+            ? "Оплата не найдена. Если деньги списались, напишите нам и укажите номер заказа — разберёмся."
+            : PENDING_NOTICE,
+        );
+      }
+    } catch (err) {
+      setPayNotice(
+        err instanceof TypeError
+          ? "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз."
+          : err instanceof Error
+            ? err.message
+            : "Не удалось проверить оплату.",
+      );
+    } finally {
+      setChecking(false);
     }
   }
 
@@ -771,6 +835,9 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
                 test={payments.test}
                 state={payState}
                 notice={payNotice}
+                canCheck={Boolean(session.orderToken)}
+                checking={checking}
+                onCheck={() => void checkPaid()}
                 onPay={() => void pay()}
               />
             </div>

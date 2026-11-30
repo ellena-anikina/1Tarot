@@ -15,6 +15,8 @@ export interface PendingReading {
   spreadId: SpreadId;
   cards: DrawnCard[];
   createdAt: string;
+  /** подписанный токен заказа Robokassa: по нему можно проверить оплату без уведомления */
+  orderToken?: string;
   /** подтверждение оплаты — появляется, когда платёж прошёл */
   proof?: string;
 }

@@ -23,10 +23,15 @@ interface Props {
   state: PayState;
   /** почему снова экран оплаты: отменили, банк отклонил, не подтвердилось */
   notice: string | null;
+  /** у заказа есть токен — оплату можно проверить, не создавая второй заказ */
+  canCheck: boolean;
+  /** проверка уже идёт */
+  checking: boolean;
+  onCheck: () => void;
   onPay: () => void;
 }
 
-export function Paywall({ spreadId, amount, test, state, notice, onPay }: Props) {
+export function Paywall({ spreadId, amount, test, state, notice, canCheck, checking, onCheck, onPay }: Props) {
   const creating = state.status === "creating";
 
   return (
@@ -50,9 +55,29 @@ export function Paywall({ spreadId, amount, test, state, notice, onPay }: Props)
         </p>
       )}
 
-      <button type="button" className={`btn btn-primary ${styles.payButton}`} onClick={onPay} disabled={creating}>
-        {creating ? "Переходим к оплате…" : `Оплатить ${formatRub(amount)}`}
+      {canCheck && (
+        <button
+          type="button"
+          className={`btn btn-primary ${styles.payButton}`}
+          onClick={onCheck}
+          disabled={checking || creating}
+        >
+          {checking ? "Проверяем оплату…" : "Проверить оплату"}
+        </button>
+      )}
+      <button
+        type="button"
+        className={`btn ${canCheck ? "btn-quiet" : "btn-primary"} ${styles.payButton}`}
+        onClick={onPay}
+        disabled={creating || checking}
+      >
+        {creating ? "Переходим к оплате…" : `${canCheck ? "Оплатить заново" : "Оплатить"} ${formatRub(amount)}`}
       </button>
+      {canCheck && (
+        <p className={styles.payMeta}>
+          Если вы уже оплатили, сначала проверьте оплату: повторная кнопка создаст новый заказ.
+        </p>
+      )}
       <p className={styles.payMeta}>СБП или карта · не пришла трактовка — вернём деньги</p>
       <p className={styles.payOffer}>
         Оплачивая, вы принимаете условия{" "}

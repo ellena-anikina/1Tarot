@@ -11,6 +11,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "node --test tests/payments/robokassa.test.ts",
     "cards:prepare": "node scripts/prepare-cards.mjs"
   },
   "dependencies": {
