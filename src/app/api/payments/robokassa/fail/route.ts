@@ -9,8 +9,9 @@ import { parseOrderToken } from "@/lib/payments/robokassa";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function redirect(request: Request, location: string): Response {
-  return Response.redirect(new URL(location, request.url), 303);
+function redirect(location: string): Response {
+  // Location относительный: за прокси Timeweb `request.url` указывает на localhost:3000.
+  return new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
 }
 
 export async function GET(request: Request): Promise<Response> {
@@ -18,5 +19,5 @@ export async function GET(request: Request): Promise<Response> {
 
   const params = new URL(request.url).searchParams;
   const order = parseOrderToken(params.get("Shp_order"));
-  return redirect(request, order ? returnUrl(order.id, { status: "failed" }) : "/?status=failed");
+  return redirect(order ? returnUrl(order.id, { status: "failed" }) : "/?status=failed");
 }
