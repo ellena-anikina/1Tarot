@@ -147,6 +147,9 @@ test("платный разбор: счёт, проверка оплаты, тр
     const invoice = invoiceOf(h);
     assert.equal(invoice.amount, STARS.three);
     assert.equal(invoice.payload.length <= 128, true, "payload для Telegram — до 128 байт");
+    assert.match(String(invoice.call.payload.photo_url), /^https:\/\/.+\/og\.png$/);
+    assert.equal(invoice.call.payload.photo_width, 1200);
+    assert.equal(invoice.call.payload.photo_height, 630);
 
     await h.send(U.preCheckout(h.userId, invoice.payload, invoice.amount));
     const check = h.calls.filter((c) => c.method === "answerPreCheckoutQuery").pop();

@@ -40,6 +40,13 @@ export const OFFER_URL = `${SITE_URL}/oferta`;
 export const PRIVACY_URL = `${SITE_URL}/privacy`;
 export const CARDS_URL = `${SITE_URL}/karty`;
 
+/** Обложка карточки оплаты: только публичный HTTPS-адрес, который Telegram сможет скачать. */
+export const INVOICE_PHOTO_URL = /^https:\/\/(?!localhost\b)/i.test(SITE_URL)
+  ? `${SITE_URL}/og.png`
+  : "https://nezhnoetaro.ru/og.png";
+export const INVOICE_PHOTO_WIDTH = 1200;
+export const INVOICE_PHOTO_HEIGHT = 630;
+
 /** Почта исполнителя — та же, что в оферте сайта. */
 export const SUPPORT_EMAIL = "nezhnoe-taro@yandex.ru";
 

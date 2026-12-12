@@ -6,6 +6,7 @@
 
 import { GrammyError, type Api } from "grammy";
 import { SPREADS, type SpreadId } from "@/data/spreads";
+import { INVOICE_PHOTO_HEIGHT, INVOICE_PHOTO_URL, INVOICE_PHOTO_WIDTH } from "./config";
 import type { Order } from "./state";
 
 export const CURRENCY = "XTR";
@@ -38,10 +39,26 @@ export async function sendReadingInvoice(
   chatId: number,
   order: Order,
 ): Promise<{ message_id: number }> {
-  return api.sendInvoice(chatId, invoiceTitle(order.spreadId), invoiceDescription(order.spreadId), order.id, CURRENCY, invoicePrices(order), {
+  const title = invoiceTitle(order.spreadId);
+  const description = invoiceDescription(order.spreadId);
+  const prices = invoicePrices(order);
+  const base = {
     // Счёт на один чат: пересланная копия ведёт в бота, а не даёт заплатить за чужой расклад.
     start_parameter: order.id,
-  });
+  };
+
+  try {
+    return await api.sendInvoice(chatId, title, description, order.id, CURRENCY, prices, {
+      ...base,
+      photo_url: INVOICE_PHOTO_URL,
+      photo_width: INVOICE_PHOTO_WIDTH,
+      photo_height: INVOICE_PHOTO_HEIGHT,
+    });
+  } catch (err) {
+    if (!(err instanceof GrammyError)) throw err;
+    console.warn(`[bot] Счёт с обложкой не отправился (${err.description}), отправляю без картинки`);
+    return api.sendInvoice(chatId, title, description, order.id, CURRENCY, prices, base);
+  }
 }
 
 export type PreCheckoutVerdict = { ok: true } | { ok: false; error: string };
