@@ -21,7 +21,7 @@ import {
 import { cardById, cardCaption, cardFileKey, cardImage, drawCards } from "./deck";
 import { splitMarkdown, toTelegramHtml } from "./html";
 import { Journal, newEntryId, type JournalEntry } from "./journal";
-import { CARD_BACK } from "./paths";
+import { CARD_BACK, WELCOME_IMAGE } from "./paths";
 import { CURRENCY, checkPreCheckout, refundOrder, sendReadingInvoice } from "./payments";
 import { Store, type Order, type User } from "./state";
 import { T, cardsWord, formatDate, price, spreadButtonLabel, spreadTitle, topicButton } from "./texts";
@@ -150,14 +150,14 @@ export function createBot(token: string, deps: BotDeps & { botInfo?: BotInfo }):
     try {
       const message = await ctx.api.sendPhoto(
         chatId,
-        photoInput(store.fileId("card:back"), CARD_BACK, "card-back.jpg"),
+        photoInput(store.fileId("brand:welcome"), WELCOME_IMAGE, "welcome.jpg"),
         {
           caption: T.welcome(),
           parse_mode: "HTML",
           reply_markup: keyboard,
         },
       );
-      rememberPhoto(message, "card:back");
+      rememberPhoto(message, "brand:welcome");
     } catch (err) {
       console.warn("[bot] Не удалось отправить обложку приветствия:", (err as Error).message);
       await ctx.reply(T.welcome(), html(keyboard));

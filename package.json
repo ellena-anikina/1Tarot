@@ -18,7 +18,8 @@
     "bot:start": "node --no-deprecation bot/dist/bot.cjs",
     "bot:sim": "node bot/scripts/build.mjs && node --no-deprecation bot/dist/sim.cjs",
     "bot:test": "node bot/scripts/build.mjs && node --test bot/tests/format.test.mjs bot/tests/scenarios.test.mjs",
-    "bot:cards": "node bot/scripts/prepare-cards.mjs"
+    "bot:cards": "node bot/scripts/prepare-cards.mjs",
+    "bot:branding": "node bot/scripts/prepare-branding.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

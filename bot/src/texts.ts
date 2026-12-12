@@ -87,7 +87,8 @@ export const T = {
 
   questionTaken: (question: string) =>
     [
-      `Вопрос записан: «${esc(question)}»`,
+      "Вопрос записан:",
+      `<blockquote>${esc(question)}</blockquote>`,
       "Теперь выберите расклад — от него зависит, о чём расскажут карты.",
     ].join("\n\n"),
 
@@ -97,8 +98,8 @@ export const T = {
     const list =
       positions.length <= 3 ? positions.join(", ") : `${positions.slice(0, 3).join(", ")} и ещё ${positions.length - 3}`;
     return [
-      question ? `Вопрос: «${esc(question)}»` : "Вопроса нет — карты скажут о том, что важно сейчас.",
-      `Расклад: «${spreadTitle(spreadId)}», ${cards}: ${list}.`,
+      question ? `<blockquote>${esc(question)}</blockquote>` : "Вопроса нет — карты скажут о том, что важно сейчас.",
+      `<b>${spreadTitle(spreadId)}</b> · ${cards}: ${list}.`,
       "Когда будете готовы — перемешайте колоду.",
     ].join("\n\n");
   },
@@ -174,7 +175,7 @@ export const T = {
   entryHead: (entry: { at: string; spreadId: SpreadId; question: string }) =>
     [
       `<b>${formatDate(entry.at)} · ${spreadTitle(entry.spreadId)}</b>`,
-      entry.question ? `Вопрос: «${esc(entry.question)}»` : "Без вопроса — о том, что важно сейчас.",
+      entry.question ? `<blockquote>${esc(entry.question)}</blockquote>` : "Без вопроса — о том, что важно сейчас.",
     ].join("\n"),
 
   forgetAsk: () =>

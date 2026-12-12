@@ -23,6 +23,17 @@ const COMMANDS = [
   { command: "help", description: "Как это работает" },
 ];
 
+/** Карточка «Что умеет этот бот?» до нажатия «Запустить» (до 512 знаков). */
+const BOT_DESCRIPTION = [
+  "Расклады Таро для размышлений — с советом и вопросом в конце.",
+  "Карта дня — бесплатно каждый день. Разбор ситуации (3 карты) и Кельтский крест (10 карт) — когда нужно увидеть картину целиком.",
+  "Таро здесь — инструмент саморефлексии, а не предсказание судьбы: карты помогают услышать себя, а решения остаются за вами.",
+].join("\n\n");
+
+/** Короткая строка профиля бота и превью при пересылке ссылки (до 120 знаков). */
+const BOT_SHORT_DESCRIPTION =
+  "Расклады Таро для размышлений: бесплатная карта дня, разбор ситуации и дневник. nezhnoetaro.ru";
+
 async function main(): Promise<void> {
   const loaded = loadEnv();
   const token = botToken();
@@ -76,6 +87,15 @@ async function main(): Promise<void> {
 
   await bot.api.setMyCommands(COMMANDS).catch((err) => {
     console.warn("[bot] Не удалось обновить список команд:", (err as Error).message);
+  });
+  await bot.api.setMyDescription(BOT_DESCRIPTION).catch((err) => {
+    console.warn("[bot] Не удалось обновить описание бота:", (err as Error).message);
+  });
+  await bot.api.setMyShortDescription(BOT_SHORT_DESCRIPTION).catch((err) => {
+    console.warn("[bot] Не удалось обновить профиль бота:", (err as Error).message);
+  });
+  await bot.api.setChatMenuButton({ menu_button: { type: "commands" } }).catch((err) => {
+    console.warn("[bot] Не удалось настроить кнопку меню:", (err as Error).message);
   });
 
   await bot.start({
