@@ -103,7 +103,7 @@ export interface PaymentSignatureInput {
   outSum: string;
   invId: string;
   password1: string;
-  /** уже URL-кодированный JSON чека — тот же, что уйдёт в ссылку */
+  /** компактный JSON чека (до URL-кодирования): сервер Robokassa декодирует GET-параметр и подписывает JSON */
   receipt?: string | null;
   shpOrder: string;
 }
@@ -111,11 +111,11 @@ export interface PaymentSignatureInput {
 /**
  * Подпись создания платежа.
  * Без чека:  MD5(login:OutSum:InvId:Пароль#1:Shp_order=…)
- * С чеком:  MD5(login:OutSum:InvId:<чек>:Пароль#1:Shp_order=…)
+ * С чеком:  MD5(login:OutSum:InvId:<JSON чека>:Пароль#1:Shp_order=…)
  *
- * Слово «Receipt» в строку подписи не входит: в формуле Robokassa это название модификатора,
- * а в подпись попадает только его значение — URL-кодированный JSON чека. Так же считает
- * официальный SDK Robokassa: части строки — логин, сумма, InvId, [чек], пароль, Shp_*.
+ * В подпись идёт исходная (не URL-кодированная) JSON-строка чека: при GET-переходе сервер Robokassa
+ * один раз декодирует query-параметр Receipt и сверяет подпись с полученным JSON. Слово «Receipt»
+ * в строку подписи не входит.
  */
 export function paymentSignature(input: PaymentSignatureInput): string {
   const parts = [input.login, input.outSum, input.invId];
@@ -149,13 +149,13 @@ export interface PaymentLinkInput {
   password1: string;
   shpOrder: string;
   test: boolean;
-  /** URL-кодированный чек или null */
+  /** компактный JSON чека (до URL-кодирования) или null */
   receipt?: string | null;
   /** московское время YYYY-MM-DDThh:mm */
   expiration?: string | null;
 }
 
-/** Ссылка на страницу оплаты. Receipt кодируется один раз и в том же виде участвует в подписи. */
+/** Ссылка на страницу оплаты. В подпись идёт JSON чека, а в GET-параметр Receipt — он же после encodeURIComponent. */
 export function buildPaymentUrl(input: PaymentLinkInput): string {
   const outSum = money(input.amount);
   const signature = paymentSignature({
@@ -174,7 +174,7 @@ export function buildPaymentUrl(input: PaymentLinkInput): string {
     `Description=${encodeURIComponent(input.description)}`,
     `Shp_order=${input.shpOrder}`,
   ];
-  if (input.receipt) parts.push(`Receipt=${input.receipt}`);
+  if (input.receipt) parts.push(`Receipt=${encodeURIComponent(input.receipt)}`);
   if (input.expiration) parts.push(`ExpirationDate=${encodeURIComponent(input.expiration)}`);
   if (input.test) parts.push("IsTest=1");
   parts.push(`SignatureValue=${signature}`);

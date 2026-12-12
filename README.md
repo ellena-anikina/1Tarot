@@ -106,7 +106,7 @@ npm run dev      # запустить сайт
 - Режим — `PAYMENTS_MODE` в `.env.local`: `mock`, `robokassa` или `off`. Пусто — `mock`; неизвестное значение на боевом сайте даёт `off`, чтобы опечатка не включила тестовую оплату.
 - Robokassa: логин магазина и пароли — `ROBOKASSA_LOGIN`, `ROBOKASSA_TEST_PASSWORD1/2`, `ROBOKASSA_PASSWORD1/2/3` (полный список — `.env.example`). Пароли только в переменных Timeweb: не в GitHub и не в `NEXT_PUBLIC_`.
 - `ROBOKASSA_TEST=1` — тестовые пароли и `IsTest=1`. Боевые платежи включаются только явным `0` после активации магазина.
-- `ROBOKASSA_RECEIPT` — передавать ли состав чека в Robokassa; по умолчанию `0`: чек НПД формируют «Робочеки СМЗ» через «Мой налог».
+- `ROBOKASSA_RECEIPT=1` и `ROBOKASSA_REFUND_RECEIPT=1` — передача номенклатуры в Robokassa и при возврате; обязательно для автоматических чеков «Робочеки СМЗ» (без `Receipt` чек НПД не формируется).
 - В кабинете Robokassa: Result URL — `https://nezhnoetaro.ru/api/payments/robokassa/result` (метод POST), Success URL — `.../success` (GET), Fail URL — `.../fail` (GET). Алгоритм подписи — MD5, как в коде.
 - Каждый шаг оплаты виден в терминале сервера строкой `[payment] …`: платёж получен, номер заказа, сумма, способ, возврат, ошибка настроек.
 

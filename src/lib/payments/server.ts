@@ -237,7 +237,7 @@ export function createPayment(req: ReadingRequest): CreatedPayment {
       password1: cfg.value.password1,
       shpOrder: orderToken,
       test: cfg.value.test,
-      receipt: receiptEnabled() ? encodeURIComponent(buildReceipt(description, amount)) : null,
+      receipt: receiptEnabled() ? buildReceipt(description, amount) : null,
       expiration: expirationEnabled() ? moscowExpiration(order.payBefore) : null,
     });
     return { orderId: order.id, amount, confirmationUrl, orderToken };

@@ -83,20 +83,20 @@ test("подпись создания без чека: MD5(login:OutSum:InvId:П
   assert.equal(signature, md5("demo:199.00:123:pass1:Shp_order=abc"));
 });
 
-test("подпись создания с чеком: в строку идёт значение чека, без слова Receipt", () => {
-  const encoded = encodeURIComponent(buildReceipt("Трактовка таро - Разбор ситуации", 199));
+test("подпись создания с чеком: в строку идёт JSON чека без URL-кодирования и без слова Receipt", () => {
+  const raw = buildReceipt("Трактовка таро - Разбор ситуации", 199);
   const signature = paymentSignature({
     login: "demo",
     outSum: "199.00",
     invId: "123",
     password1: "pass1",
-    receipt: encoded,
+    receipt: raw,
     shpOrder: "abc",
   });
-  assert.equal(signature, "b74513a7c61094b358b17892827d94b3");
-  assert.equal(signature, md5(`demo:199.00:123:${encoded}:pass1:Shp_order=abc`));
-  // Ошибка, которую легко допустить: добавить название модификатора в строку подписи.
-  assert.notEqual(signature, md5(`demo:199.00:123:Receipt:${encoded}:pass1:Shp_order=abc`));
+  assert.equal(signature, md5(`demo:199.00:123:${raw}:pass1:Shp_order=abc`));
+  // Ошибка 29 в Robokassa: подписывать уже URL-кодированный JSON или вставлять слово Receipt.
+  assert.notEqual(signature, md5(`demo:199.00:123:${encodeURIComponent(raw)}:pass1:Shp_order=abc`));
+  assert.notEqual(signature, md5(`demo:199.00:123:Receipt:${raw}:pass1:Shp_order=abc`));
 });
 
 test("подпись Result URL: MD5(OutSum:InvId:Пароль#2:Shp_order=…)", () => {
@@ -271,6 +271,25 @@ test("ссылка на оплату: тестовый флаг, подпись 
     }),
   );
   assert.equal(live.searchParams.get("IsTest"), null);
+
+  const rawReceipt = buildReceipt("Трактовка таро - Подсказка", 99);
+  const withReceipt = new URL(
+    buildPaymentUrl({
+      login: "demo",
+      amount: 99,
+      invId: "123",
+      description: "Трактовка таро - Подсказка",
+      password1: "pass1",
+      shpOrder: "abc",
+      receipt: rawReceipt,
+      test: false,
+    }),
+  );
+  assert.equal(withReceipt.searchParams.get("Receipt"), rawReceipt);
+  assert.equal(
+    withReceipt.searchParams.get("SignatureValue"),
+    md5(`demo:99.00:123:${rawReceipt}:pass1:Shp_order=abc`),
+  );
 });
 
 test("InvId: только цифры, уникален, в пределах допустимого", () => {
