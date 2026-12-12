@@ -22,3 +22,11 @@ variables.env
 Thumbs.db
 npm-debug.log*
 .vercel
+
+# телеграм-бот: сборка, токен и данные людей (дневник, заказы) в git не попадают
+/bot/dist/
+/bot/data/
+/bot/.env
+
+# локальные плагины DeepSeek Harness: не часть сайта, в git не нужны
+/.dsh-plugins/
