@@ -206,8 +206,8 @@ keywords:
 В `.opencode/opencode.jsonc` описан MCP-сервер `yandex-metrika` ([yandex-metrika-mcp-server](https://www.npmjs.com/package/yandex-metrika-mcp-server)): отчёты Stat, список счётчиков, цели и сегменты под рукой у агента, без ручных запросов к API. Профиль по умолчанию — `core`, только чтение: изменить счётчик или удалить цель через него нельзя.
 
 1. Получите OAuth-токен с правом **`metrika:read`**: https://oauth.yandex.ru/?dialog=create-client-entry → «Для доступа к API или отладки» → ссылка `https://oauth.yandex.ru/authorize?response_type=token&client_id=<ClientID>`.
-2. `setx YANDEX_API_KEY "<токен>"` и полностью перезапустите OpenCode — переменные среды подхватываются при старте. Токен в конфиг и в git не попадает.
-3. Проверка: `/mcps` в OpenCode — сервер `yandex-metrika` должен быть `connected`.
+2. Положите токен в файл `~/.config/opencode/yandex-metrika-token` (Windows: `C:\Users\<имя>\.config\opencode\yandex-metrika-token`) — одной строкой, без перевода строки. Конфиг читает его подстановкой `{file:...}`, поэтому токен не хранится ни в конфиге, ни в переменных среды, ни в git.
+3. Проверка: `/mcps` в OpenCode — сервер `yandex-metrika` должен быть `connected`. Сервер запускается один раз на процесс OpenCode: если меняли токен, перезапустите приложение целиком.
 
 Чтобы сервер был доступен во всех проектах, а не только в этом, продублируйте блок `yandex-metrika` в `~/.config/opencode/opencode.json` (Windows: `C:\Users\<имя>\.config\opencode\opencode.json`).
 
