@@ -1,0 +1,24 @@
+{
+  // MCP-сервер Яндекс Метрики: отчёты, цели и счётчики прямо в диалоге.
+  // Пакет: yandex-metrika-mcp-server (сторонний, но только чтение — профиль по умолчанию core).
+  // Токен в файле не хранится: он берётся из переменной среды YANDEX_API_KEY
+  //   setx YANDEX_API_KEY "<OAuth-токен с правом metrika:read>"  → перезапуск OpenCode.
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "yandex-metrika": {
+        "type": "local",
+        "command": ["npx", "-y", "yandex-metrika-mcp-server@3"],
+        "environment": {
+          "YANDEX_API_KEY": "{env:YANDEX_API_KEY}"
+        },
+        // Сервер старой ревизии MCP: без этого OpenCode пробует новый протокол и ждёт впустую.
+        "protocol": "legacy",
+        // первый запуск скачивает пакет через npx — 30 секунд по умолчанию мало
+        "timeout": {
+          "startup": 120000
+        }
+      }
+    }
+  }
+}
