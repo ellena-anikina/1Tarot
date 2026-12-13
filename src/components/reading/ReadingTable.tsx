@@ -633,10 +633,15 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
       if (!textRef.current.trim()) throw new Error("Трактовка пришла пустой. Попробуйте сделать расклад ещё раз.");
 
       setStatus("done");
-      // цель в Метрике: посетитель дочитал трактовку — бесплатную или оплаченную
+      // цель в Метрике: посетитель дочитал трактовку — бесплатную или оплаченную.
+      // Вместе с целью уходит расклад, а для оплаченной — ещё и фактическая сумма: доход в отчёте
+      // будет точным, без статической цены в настройках цели
       if (!goalsSent.current.has(id)) {
         goalsSent.current.add(id);
-        reachGoal(proof ? "paid_reading" : "free_reading");
+        reachGoal(proof ? "paid_reading" : "free_reading", {
+          spread: session.spreadId,
+          ...(proof ? { order_price: session.price, currency: "RUB" } : {}),
+        });
       }
       if (proof && session.orderId) {
         // трактовка пришла — расклад больше не ждёт; если ИИ не ответил, оплату можно использовать снова
