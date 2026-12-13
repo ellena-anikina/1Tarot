@@ -26,6 +26,7 @@ import {
   type PendingReading,
 } from "@/lib/payments/client";
 import type { ReadingEvent } from "@/lib/reading-protocol";
+import { reachGoal } from "@/lib/metrika";
 import { toPlainText } from "./markdown-lite";
 import { DeckStack } from "./DeckStack";
 import { Fan } from "./Fan";
@@ -140,6 +141,8 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
   const textRef = useRef("");
   const frameRef = useRef(0);
   const sessionRef = useRef<Session>(EMPTY_SESSION);
+  /** цели уже отправлены: повторная трактовка того же заказа не должна считаться вторым достижением */
+  const goalsSent = useRef(new Set<string>());
 
   const spread = SPREADS[spreadId];
   const need = spread.positions.length;
@@ -630,6 +633,11 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
       if (!textRef.current.trim()) throw new Error("Трактовка пришла пустой. Попробуйте сделать расклад ещё раз.");
 
       setStatus("done");
+      // цель в Метрике: посетитель дочитал трактовку — бесплатную или оплаченную
+      if (!goalsSent.current.has(id)) {
+        goalsSent.current.add(id);
+        reachGoal(proof ? "paid_reading" : "free_reading");
+      }
       if (proof && session.orderId) {
         // трактовка пришла — расклад больше не ждёт; если ИИ не ответил, оплату можно использовать снова
         if (fellBack) setRetryable(true);

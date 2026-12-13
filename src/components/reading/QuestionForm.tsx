@@ -88,10 +88,11 @@ export function QuestionForm({
         О чём вы хотите спросить карты?
       </h1>
 
+      {/* ym-disable-keys: если когда-нибудь включат Вебвизор, вопрос останется под звёздочками */}
       <textarea
         id="question"
         ref={textareaRef}
-        className={styles.textarea}
+        className={`${styles.textarea} ym-disable-keys`}
         rows={1}
         maxLength={QUESTION_MAX_LENGTH}
         value={question}

@@ -68,7 +68,7 @@ export function Interpretation({
   const done = status === "done" || status === "error";
 
   return (
-    <div className={styles.reading} aria-busy={streaming}>
+    <div className={`${styles.reading} ym-hide-content`} aria-busy={streaming}>
       {mode?.mode === "demo" && (
         <p className={styles.readingMeta}>
           {isDev && mode.detail

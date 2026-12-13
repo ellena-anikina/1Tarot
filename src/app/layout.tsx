@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Old_Standard_TT, Onest } from "next/font/google";
-import { SITE } from "@/config/site";
+import { SITE, YANDEX_METRIKA_ID, YANDEX_METRIKA_WEBVISOR } from "@/config/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { YandexMetrika } from "@/components/YandexMetrika";
 import "./globals.css";
 
 const display = Old_Standard_TT({
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <YandexMetrika counterId={YANDEX_METRIKA_ID} webvisor={YANDEX_METRIKA_WEBVISOR} />
       </body>
     </html>
   );
