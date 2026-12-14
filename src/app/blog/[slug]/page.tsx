@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { formatDate, getAllPosts, getPost } from "@/lib/blog";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/config/site";
+import { pageSeo } from "@/lib/seo";
 import styles from "../blog.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -18,19 +19,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  return {
+  return pageSeo({
     title: post.title,
     description: post.description,
+    path: `/blog/${slug}`,
+    type: "article",
     keywords: post.keywords,
-    alternates: { canonical: `/blog/${slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.description,
-      publishedTime: post.date,
-      modifiedTime: post.updated ?? post.date,
-    },
-  };
+    publishedTime: post.date,
+    modifiedTime: post.updated ?? post.date,
+  });
 }
 
 export default async function PostPage({ params }: Params) {

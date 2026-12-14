@@ -34,3 +34,11 @@ export const YANDEX_METRIKA_ID = (process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID || "
  * а в вопрос к раскладу посетители пишут личное. Включается переменной NEXT_PUBLIC_YANDEX_METRIKA_WEBVISOR=1.
  */
 export const YANDEX_METRIKA_WEBVISOR = process.env.NEXT_PUBLIC_YANDEX_METRIKA_WEBVISOR === "1";
+
+/**
+ * Коды подтверждения владения сайтом для поисковых систем — мета-теги на всех страницах.
+ * Код Яндекс.Вебмастера: «Добавить сайт» → «Мета-тег» (например, 5f1a…); Google Search Console:
+ * «HTML-тег». Пусто — тег не выводится. Значения публичные, поэтому NEXT_PUBLIC_ и вшиваются при сборке.
+ */
+export const YANDEX_VERIFICATION = (process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || "").trim();
+export const GOOGLE_VERIFICATION = (process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || "").trim();

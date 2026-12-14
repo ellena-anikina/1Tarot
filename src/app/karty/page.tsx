@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CARDS, type TarotCard } from "@/data/cards";
 import { SUITS, type Suit } from "@/data/types";
+import { pageSeo } from "@/lib/seo";
 import { StaticCard } from "@/components/TarotCard";
 import styles from "./karty.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: "Значения карт Таро: все 78 арканов колоды Райдера–Уэйта",
   description:
     "Значения всех 78 карт Таро Райдера–Уэйта: Старшие и Младшие арканы в прямом и перевёрнутом положении, в любви, работе и как совет.",
-  alternates: { canonical: "/karty" },
-};
+  path: "/karty",
+  keywords: ["значения карт таро", "таро Райдера–Уэйта", "старшие арканы", "младшие арканы", "значение карты в любви"],
+});
 
 interface Group {
   id: string;

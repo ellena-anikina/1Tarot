@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/config/site";import { CARDS } from "@/data/cards";
+import { SITE } from "@/config/site";
+import { CARDS } from "@/data/cards";
+import { cardImage } from "@/data/types";
 import { getAllPosts } from "@/lib/blog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -8,12 +10,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latestPost = posts[0] ? new Date(posts[0].updated ?? posts[0].date) : new Date();
 
   return [
-    { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: base, lastModified: latestPost, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/karty`, changeFrequency: "monthly", priority: 0.8 },
     ...CARDS.map((c) => ({
       url: `${base}/karty/${c.slug}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
+      // Картинки карт — отдельная выдача по изображениям (Google и Яндекс).
+      images: [`${base}${cardImage(c.slug, 640)}`],
     })),
     { url: `${base}/blog`, lastModified: latestPost, changeFrequency: "weekly", priority: 0.7 },
     ...posts.map((p) => ({
@@ -21,5 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(p.updated ?? p.date),
       changeFrequency: "monthly" as const,
       priority: 0.6,
-    })),  ];
+    })),
+  ];
 }

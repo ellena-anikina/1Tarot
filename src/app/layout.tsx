@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Old_Standard_TT, Onest } from "next/font/google";
-import { SITE, YANDEX_METRIKA_ID, YANDEX_METRIKA_WEBVISOR } from "@/config/site";
+import {
+  GOOGLE_VERIFICATION,
+  SITE,
+  YANDEX_METRIKA_ID,
+  YANDEX_METRIKA_WEBVISOR,
+  YANDEX_VERIFICATION,
+} from "@/config/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { YandexMetrika } from "@/components/YandexMetrika";
@@ -20,6 +27,12 @@ const text = Onest({
   display: "swap",
 });
 
+/** Коды подтверждения владения сайтом: пустые строки в теги не превращаются. */
+const verification: Metadata["verification"] = {
+  ...(YANDEX_VERIFICATION ? { yandex: YANDEX_VERIFICATION } : {}),
+  ...(GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : {}),
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
@@ -28,16 +41,46 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
+  keywords: [
+    "таро",
+    "расклад таро онлайн",
+    "значение карт таро",
+    "таро Райдера–Уэйта",
+    "карта дня",
+    "таро для самопознания",
+  ],
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  publisher: SITE.name,
+  alternates: { canonical: "/" },
+  // Сайт открыт для поиска. GoogleBot просим не обрезать превью картинок — на сайте 78 карт.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  verification,
   openGraph: {
     type: "website",
     locale: SITE.locale,
     siteName: SITE.name,
+    url: "/",
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE.name }],
+    images: [DEFAULT_OG_IMAGE],
   },
-  twitter: { card: "summary_large_image" },
-  alternates: { canonical: "/" },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} — ${SITE.tagline}`,
+    description: SITE.description,
+    images: [DEFAULT_OG_IMAGE.url],
+  },
 };
 
 export const viewport: Viewport = {

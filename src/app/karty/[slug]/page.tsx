@@ -6,6 +6,7 @@ import { SUITS, cardImage } from "@/data/types";
 import { StaticCard } from "@/components/TarotCard";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/config/site";
+import { pageSeo } from "@/lib/seo";
 import styles from "./card.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -22,17 +23,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!card) return {};
   const title = `${card.name} — значение карты Таро в прямом и перевёрнутом положении`;
   const description = `${card.name}: ${card.keywords.join(", ")}. Значение в прямом и перевёрнутом положении, в любви, в работе и совет карты.`;
-  return {
+  return pageSeo({
     title,
     description,
-    alternates: { canonical: `/karty/${slug}` },
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      images: [{ url: cardImage(slug, 640), width: 640, height: 1054, alt: `Карта Таро «${card.name}»` }],
-    },
-  };
+    path: `/karty/${slug}`,
+    type: "article",
+    keywords: [card.name, ...card.keywords],
+    image: { url: cardImage(slug, 640), width: 640, height: 1054, alt: `Карта Таро «${card.name}»` },
+  });
 }
 
 export default async function CardPage({ params }: Params) {

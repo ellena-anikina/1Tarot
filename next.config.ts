@@ -4,12 +4,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
-  // SITE_NOINDEX=1 — тестовая версия сайта (например, на Vercel до настоящего домена): поисковики не добавляют
-  // её страницы в выдачу, чтобы временный адрес потом не конкурировал с основным. Действует со следующей сборки.
-  async headers() {
-    if (process.env.SITE_NOINDEX !== "1") return [];
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
-  },
+  // Индексация открыта: сайт в поиске. Заголовков X-Robots-Tag: noindex здесь нет намеренно
+  // (решено 14.12.2026). Если понадобится закрыть от поиска временную копию, это делается
+  // настройками хостинга, а не кодом боевого сайта.
 };
 
 export default nextConfig;

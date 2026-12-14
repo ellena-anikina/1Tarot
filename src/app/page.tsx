@@ -5,6 +5,7 @@ import { CARDS, LITE_DECK } from "@/data/cards";
 import { getAllPosts, formatDate } from "@/lib/blog";
 import { paymentsInfo } from "@/lib/payments/server";
 import { SITE } from "@/config/site";
+import { SELLER } from "@/config/seller";
 import { FREE_PER_DAY, FREE_SPREAD, PRICES, formatRub } from "@/config/pricing";
 import { SPREADS, SPREAD_LIST } from "@/data/spreads";
 import styles from "./home.module.css";
@@ -126,10 +127,21 @@ export default function HomePage() {
           "@graph": [
             {
               "@type": "WebSite",
+              "@id": `${SITE.url}/#website`,
               name: SITE.name,
               url: SITE.url,
               inLanguage: "ru",
               description: SITE.description,
+              publisher: { "@id": `${SITE.url}/#organization` },
+            },
+            {
+              // Организация-владелец сайта: по ней поисковики собирают сведения о бренде.
+              "@type": "Organization",
+              "@id": `${SITE.url}/#organization`,
+              name: SITE.name,
+              url: SITE.url,
+              logo: `${SITE.url}/icon.svg`,
+              email: SELLER.email,
             },
             {
               "@type": "FAQPage",
