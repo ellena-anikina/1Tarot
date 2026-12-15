@@ -4,6 +4,7 @@ import {
   TEST_ACCESS_TTL_SECONDS,
   createTestAccessToken,
   testAccessCodeMatches,
+  testAccessRedirectUrl,
 } from "@/lib/payments/test-access";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
     });
   }
 
-  const response = NextResponse.redirect(new URL("/", request.url));
+  const response = NextResponse.redirect(testAccessRedirectUrl(request.url));
   response.cookies.set({
     name: TEST_ACCESS_COOKIE,
     value: token,

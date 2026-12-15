@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { SITE } from "../../config/site.ts";
 
 export const TEST_ACCESS_COOKIE = "tarot_test_access";
 export const TEST_ACCESS_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -28,6 +29,10 @@ function signingSecret(): string | null {
 export function testAccessCodeMatches(code: unknown): boolean {
   const expected = accessCode();
   return typeof code === "string" && expected !== null && safeEqual(code, expected);
+}
+
+export function testAccessRedirectUrl(requestUrl: string, production = process.env.NODE_ENV === "production"): string {
+  return production ? `${SITE.url}/` : new URL("/", requestUrl).toString();
 }
 
 export function createTestAccessToken(now = Date.now()): string | null {

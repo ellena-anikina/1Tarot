@@ -40,6 +40,7 @@ import {
 import {
   createTestAccessToken,
   testAccessCodeMatches,
+  testAccessRedirectUrl,
   validTestAccessToken,
 } from "../../src/lib/payments/test-access.ts";
 
@@ -83,6 +84,11 @@ test("тестовый доступ: код активирует подписа�
 
   process.env.TEST_ACCESS_CODE = "changed-code";
   assert.equal(validTestAccessToken(token, now), false);
+});
+
+test("тестовый доступ: прод-ссылка ведёт на публичный домен, а разработка — на локальный", () => {
+  assert.equal(testAccessRedirectUrl("http://localhost:3000/test-access?code=secret", false), "http://localhost:3000/");
+  assert.equal(testAccessRedirectUrl("http://localhost:3000/test-access?code=secret", true), "https://nezhnoetaro.ru/");
 });
 
 test("money: сумма для Robokassa всегда с точкой и двумя знаками", () => {
