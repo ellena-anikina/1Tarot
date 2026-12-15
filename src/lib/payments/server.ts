@@ -77,8 +77,9 @@ export function paymentsMode(): PaymentsMode {
 export function paymentsInfo(testAccess = false): PaymentsInfo {
   const mode = paymentsMode();
   return {
-    enabled: !testAccess && mode !== "off",
+    enabled: mode !== "off",
     test: mode === "mock" || (mode === "robokassa" && robokassaTest()),
+    testAccess,
   };
 }
 

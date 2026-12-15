@@ -229,13 +229,13 @@ export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: P
     // лимит перечитываем из хранилища: подсказку могли взять в другой вкладке
     const left = freeLeftToday();
     setFreeLeft(left);
-    const price = priceOf(chosen, payments, left);
+    const price = payments.testAccess ? 0 : priceOf(chosen, payments, left);
     sessionRef.current = {
       question: question.trim(),
       topicId,
       spreadId: chosen,
       price,
-      free: payments.enabled && price === 0 && chosen === FREE_SPREAD,
+      free: !payments.testAccess && payments.enabled && price === 0 && chosen === FREE_SPREAD,
     };
     setOrder(shuffleDeck());
     setPhase("shuffle");
