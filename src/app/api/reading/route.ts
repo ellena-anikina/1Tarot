@@ -4,7 +4,9 @@
 // Платный расклад открывается только с подтверждением оплаты именно за него (поле payment, см. lib/payments).
 // При локальной разработке каждый ИИ-расклад пишется в журнал logs/readings.jsonl — для сравнения моделей.
 
-import { capturePayment, checkPayment, isFreeReading } from "@/lib/payments/server";
+import { cookies } from "next/headers";
+import { capturePayment, checkPayment, hasTestAccess, isFreeReading } from "@/lib/payments/server";
+import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
 import { PRICES, formatRub } from "@/config/pricing";
 import { SPREADS } from "@/data/spreads";
 import { getAiConfig, type AiReady } from "@/lib/ai/config";
@@ -62,13 +64,14 @@ export async function POST(request: Request) {
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
   const req = parsed.value;
 
-  const payment = checkPayment(req, (body as { payment?: unknown }).payment);
+  const testAccess = hasTestAccess((await cookies()).get(TEST_ACCESS_COOKIE)?.value);
+  const payment = checkPayment(req, (body as { payment?: unknown }).payment, testAccess);
   if (!payment.ok) return Response.json({ error: payment.error, code: "payment_required" }, { status: 402 });
   const paidOrder = payment.paid ? payment.order : null;
   const paid = paidOrder !== null;
 
   // бесплатная подсказка: запасная проверка по адресу (основной лимит «раз в день» считает браузер)
-  if (!paid && isFreeReading(req.spreadId) && !allowFreeReading(clientKey(request))) {
+  if (!paid && !testAccess && isFreeReading(req.spreadId) && !allowFreeReading(clientKey(request))) {
     return Response.json(
       {
         error: `Бесплатная подсказка на сегодня уже была — следующая завтра. Сейчас подсказка стоит ${formatRub(PRICES[req.spreadId])}.`,
@@ -80,7 +83,7 @@ export async function POST(request: Request) {
 
   const cfg = getAiConfig();
   // оплаченную трактовку лимит частоты не урезает
-  const limited = cfg.mode === "ai" && !paid && !allowReading(clientKey(request));
+  const limited = cfg.mode === "ai" && !paid && !testAccess && !allowReading(clientKey(request));
 
   const encoder = new TextEncoder();
   const abort = new AbortController();

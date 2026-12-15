@@ -37,6 +37,11 @@ import {
   type RobokassaOrder,
   type RobokassaReceipt,
 } from "../../src/lib/payments/robokassa.ts";
+import {
+  createTestAccessToken,
+  testAccessCodeMatches,
+  validTestAccessToken,
+} from "../../src/lib/payments/test-access.ts";
 
 const order: RobokassaOrder = {
   v: 1,
@@ -64,6 +69,21 @@ const receipt: RobokassaReceipt = {
   method: "card",
   live: 1,
 };
+
+test("тестовый доступ: код активирует подписанный cookie на 7 дней", () => {
+  process.env.TEST_ACCESS_CODE = "owner-test-code";
+  const now = 1_800_000_000_000;
+  const token = createTestAccessToken(now);
+
+  assert.equal(testAccessCodeMatches("owner-test-code"), true);
+  assert.equal(testAccessCodeMatches("wrong-code"), false);
+  assert.equal(validTestAccessToken(token, now), true);
+  assert.equal(validTestAccessToken(token, now + 7 * 24 * 60 * 60 * 1000), false);
+  assert.equal(validTestAccessToken(`${token}x`, now), false);
+
+  process.env.TEST_ACCESS_CODE = "changed-code";
+  assert.equal(validTestAccessToken(token, now), false);
+});
 
 test("money: сумма для Robokassa всегда с точкой и двумя знаками", () => {
   assert.equal(money(199), "199.00");

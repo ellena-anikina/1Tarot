@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { ReadingTable } from "@/components/reading/ReadingTable";
 import { JsonLd } from "@/components/JsonLd";
 import { CARDS, LITE_DECK } from "@/data/cards";
 import { getAllPosts, formatDate } from "@/lib/blog";
-import { paymentsInfo } from "@/lib/payments/server";
+import { hasTestAccess, paymentsInfo } from "@/lib/payments/server";
+import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
 import { SITE } from "@/config/site";
 import { SELLER } from "@/config/seller";
 import { FREE_PER_DAY, FREE_SPREAD, PRICES, formatRub } from "@/config/pricing";
@@ -52,10 +54,11 @@ const FAQ = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
   const majors = CARDS.filter((c) => c.arcana === "major");
   const posts = getAllPosts().slice(0, 3);
-  const payments = paymentsInfo();
+  const testAccess = hasTestAccess((await cookies()).get(TEST_ACCESS_COOKIE)?.value);
+  const payments = paymentsInfo(testAccess);
   const faq = payments.enabled ? [...FAQ.slice(0, 1), { q: "Сколько это стоит?", a: priceAnswer() }, ...FAQ.slice(1)] : FAQ;
 
   return (

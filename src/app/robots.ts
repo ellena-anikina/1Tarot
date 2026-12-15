@@ -7,7 +7,7 @@ import { SITE } from "@/config/site";
 // чтобы поисковик видел их и ходил по ссылкам с них.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/dnevnik", "/oplata"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/dnevnik", "/oplata", "/test-access"] }],
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,
   };

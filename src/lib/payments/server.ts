@@ -49,6 +49,7 @@ import {
   type RobokassaOrder,
 } from "./robokassa";
 import { isRefunded, markRefunded, paidRecord, rememberPaid } from "./robokassa-state";
+import { validTestAccessToken } from "./test-access";
 
 export type PaymentsMode = "off" | "mock" | "robokassa";
 
@@ -73,9 +74,16 @@ export function paymentsMode(): PaymentsMode {
   return process.env.NODE_ENV === "production" ? "off" : "mock";
 }
 
-export function paymentsInfo(): PaymentsInfo {
+export function paymentsInfo(testAccess = false): PaymentsInfo {
   const mode = paymentsMode();
-  return { enabled: mode !== "off", test: mode === "mock" || (mode === "robokassa" && robokassaTest()) };
+  return {
+    enabled: !testAccess && mode !== "off",
+    test: mode === "mock" || (mode === "robokassa" && robokassaTest()),
+  };
+}
+
+export function hasTestAccess(token: unknown): boolean {
+  return validTestAccessToken(token);
 }
 
 /** Ошибка настройки оплаты: маршрут отвечает 503, а не молча принимает деньги в никуда. */
@@ -485,14 +493,14 @@ export async function releasePayment(proof: unknown): Promise<{ order: PaidOrder
 // ---------- проверка перед трактовкой ----------
 
 export type PaymentCheck =
-  | { ok: true; paid: false }
+  | { ok: true; paid: false; testAccess?: boolean }
   | { ok: true; paid: true; order: PaidOrder }
   | { ok: false; error: string };
 
 /** Проверка перед трактовкой: платный расклад открывается только по подтверждению оплаты именно за него. */
-export function checkPayment(req: ReadingRequest, proof: unknown): PaymentCheck {
+export function checkPayment(req: ReadingRequest, proof: unknown, testAccess = false): PaymentCheck {
   const mode = paymentsMode();
-  if (mode === "off") return { ok: true, paid: false };
+  if (mode === "off" || testAccess) return { ok: true, paid: false, testAccess };
   const required = requiresPayment(req.spreadId);
   if (required && secretMissing()) {
     console.error("[payment] Не задан PAYMENTS_SECRET: платные трактовки закрыты, чтобы оплата не подтверждалась чужим ключом.");
