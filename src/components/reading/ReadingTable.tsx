@@ -9,7 +9,7 @@ import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DrawnCard, LiteCard } from "@/data/types";
 import { SPREADS, SPREAD_LIST, cardsWord, type SpreadId } from "@/data/spreads";
-import type { TopicId } from "@/data/topics";
+import { TOPIC_BY_ID, type TopicId } from "@/data/topics";
 import { FEATURED_SPREAD, FREE_PER_DAY, FREE_SPREAD, PRICES, formatRub, priceOf, type PaymentsInfo } from "@/config/pricing";
 import { pickRandomIndexes, shuffleDeck } from "@/lib/deck";
 import { addJournalEntry, newEntryId } from "@/lib/journal";
@@ -90,13 +90,28 @@ async function readEvents(body: ReadableStream<Uint8Array>, onEvent: (e: Reading
   if (rest) onEvent(JSON.parse(rest) as ReadingEvent);
 }
 
-export function ReadingTable({ deck, payments }: { deck: LiteCard[]; payments: PaymentsInfo }) {
+export function ReadingTable({
+  deck,
+  payments,
+  initialTopicId = null,
+  initialSpreadId = FEATURED_SPREAD,
+  initialQuestion,
+}: {
+  deck: LiteCard[];
+  payments: PaymentsInfo;
+  /** Предвыбор для лендингов: тему, расклад и вопрос страница может задать заранее. */
+  initialTopicId?: TopicId | null;
+  initialSpreadId?: SpreadId;
+  initialQuestion?: string;
+}) {
   const reduce = useReducedMotion() ?? false;
 
   const [phase, setPhase] = useState<Phase>("ask");
-  const [question, setQuestion] = useState("");
-  const [topicId, setTopicId] = useState<TopicId | null>(null);
-  const [spreadId, setSpreadId] = useState<SpreadId>(FEATURED_SPREAD);
+  const [question, setQuestion] = useState(
+    () => initialQuestion ?? (initialTopicId ? TOPIC_BY_ID[initialTopicId].question : "")
+  );
+  const [topicId, setTopicId] = useState<TopicId | null>(initialTopicId);
+  const [spreadId, setSpreadId] = useState<SpreadId>(initialSpreadId);
 
   /** бесплатных подсказок на сегодня; до чтения хранилища считаем, что подсказка есть */
   const [freeLeft, setFreeLeft] = useState(FREE_PER_DAY);
