@@ -14,6 +14,11 @@ export const SITE = {
    */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://nezhnoetaro.ru").replace(/\/$/, ""),
   locale: "ru_RU",
+  /**
+   * Дата последнего содержательного обновления главной и раздела карт (ГГГГ-ММ-ДД) — попадает в lastmod
+   * sitemap.xml. Менять, когда обновили тексты, цены или расклады на этих страницах.
+   */
+  contentUpdated: "2026-12-16",
 };
 
 /**

@@ -9,6 +9,5 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/dnevnik", "/oplata", "/test-access"] }],
     sitemap: `${SITE.url}/sitemap.xml`,
-    host: SITE.url,
   };
 }

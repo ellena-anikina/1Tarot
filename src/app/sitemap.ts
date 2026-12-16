@@ -8,10 +8,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
   const posts = getAllPosts();
   const latestPost = posts[0] ? new Date(posts[0].updated ?? posts[0].date) : new Date();
+  // Главная и /karty меняются не только со статьями (цены, тексты, расклады) — берём самую свежую из дат.
+  const contentUpdated = new Date(SITE.contentUpdated);
+  const pagesUpdated = contentUpdated > latestPost ? contentUpdated : latestPost;
 
   return [
-    { url: base, lastModified: latestPost, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/karty`, changeFrequency: "monthly", priority: 0.8 },
+    { url: base, lastModified: pagesUpdated, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/karty`, lastModified: pagesUpdated, changeFrequency: "monthly", priority: 0.8 },
     ...CARDS.map((c) => ({
       url: `${base}/karty/${c.slug}`,
       changeFrequency: "monthly" as const,
