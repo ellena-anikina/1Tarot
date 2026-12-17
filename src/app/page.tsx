@@ -9,7 +9,8 @@ import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
 import { SITE } from "@/config/site";
 import { SELLER } from "@/config/seller";
 import { FREE_PER_DAY, FREE_SPREAD, PRICES, formatRub } from "@/config/pricing";
-import { SPREADS, SPREAD_LIST } from "@/data/spreads";
+import { SPREADS, SPREAD_LIST, isSpreadId } from "@/data/spreads";
+import { TOPIC_BY_ID, isTopicId } from "@/data/topics";
 import styles from "./home.module.css";
 
 /** «Сколько стоит?» — собирается из цен в src/config/pricing.ts. */
@@ -54,16 +55,34 @@ const FAQ = [
   },
 ];
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const majors = CARDS.filter((c) => c.arcana === "major");
   const posts = getAllPosts().slice(0, 3);
   const testAccess = hasTestAccess((await cookies()).get(TEST_ACCESS_COOKIE)?.value);
   const payments = paymentsInfo(testAccess);
   const faq = payments.enabled ? [...FAQ.slice(0, 1), { q: "Сколько это стоит?", a: priceAnswer() }, ...FAQ.slice(1)] : FAQ;
 
+  // Ссылки из статей могут открыть расклад с готовой темой и раскладом: /?topic=relationships&spread=three.
+  // Неизвестные значения молча игнорируются — страница работает как обычно.
+  const params = await searchParams;
+  const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+  const topicParam = one(params.topic);
+  const initialTopicId = isTopicId(topicParam) ? topicParam : null;
+  const spreadParam = one(params.spread);
+  const initialSpreadId = isSpreadId(spreadParam)
+    ? spreadParam
+    : initialTopicId
+      ? TOPIC_BY_ID[initialTopicId].spread
+      : undefined;
+
   return (
     <>
-      <ReadingTable deck={LITE_DECK} payments={payments} />
+      <ReadingTable
+        deck={LITE_DECK}
+        payments={payments}
+        initialTopicId={initialTopicId}
+        initialSpreadId={initialSpreadId}
+      />
 
       <div className={`page ${styles.below}`}>
         <section className={styles.mirror} aria-labelledby="mirror-title">
