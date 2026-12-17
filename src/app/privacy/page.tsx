@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SELLER } from "@/config/seller";
 import { SITE } from "@/config/site";
+import { pageSeo } from "@/lib/seo";
 import styles from "./privacy.module.css";
 
-export const metadata: Metadata = {
+// Политика открыта для поиска (решено 17.12.2026): реквизиты оператора заполнены,
+// страница публичная и работает как подтверждение надёжности. Старый noindex убран.
+export const metadata: Metadata = pageSeo({
   title: "Политика конфиденциальности",
   description: `Политика обработки персональных данных на сайте «${SITE.name}».`,
-  alternates: { canonical: "/privacy" },
-  robots: { index: false, follow: true },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

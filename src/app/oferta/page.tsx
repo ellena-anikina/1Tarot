@@ -11,15 +11,16 @@ import { SITE } from "@/config/site";
 import { FREE_PER_DAY, FREE_SPREAD, PRICES, formatRub } from "@/config/pricing";
 import { OFFER_DATE, SELLER, sellerReady } from "@/config/seller";
 import { SPREAD_LIST } from "@/data/spreads";
+import { pageSeo } from "@/lib/seo";
 import styles from "./oferta.module.css";
 
-export const metadata: Metadata = {
+// Оферта открыта для поиска (решено 17.12.2026): реквизиты заполнены, страница публичная
+// и работает как подтверждение надёжности продавца. Старый noindex убран.
+export const metadata: Metadata = pageSeo({
   title: "Публичная оферта",
   description: `Условия оказания услуг сайта «${SITE.name}»: цены, порядок оплаты, возврат денег и реквизиты исполнителя.`,
-  alternates: { canonical: "/oferta" },
-  // Оферту не показываем в поисковой выдаче (решено 21.11.2026). Ссылки с неё поисковики по-прежнему видят.
-  robots: { index: false, follow: true },
-};
+  path: "/oferta",
+});
 
 /** Значение из реквизитов, а если его ещё нет — заметная пометка, чтобы пропуск бросался в глаза. */
 function Fill({ value, label }: { value: string; label: string }) {
