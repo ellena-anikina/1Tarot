@@ -6,7 +6,7 @@
 // (/?oplata=<заказ>) стол восстанавливается и трактовка запрашивается с подтверждением оплаты.
 
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { DrawnCard, LiteCard } from "@/data/types";
 import { SPREADS, SPREAD_LIST, cardsWord, type SpreadId } from "@/data/spreads";
 import { TOPIC_BY_ID, type TopicId } from "@/data/topics";
@@ -96,6 +96,9 @@ export function ReadingTable({
   initialTopicId = null,
   initialSpreadId = FEATURED_SPREAD,
   initialQuestion,
+  embedded = false,
+  id,
+  children,
 }: {
   deck: LiteCard[];
   payments: PaymentsInfo;
@@ -103,6 +106,12 @@ export function ReadingTable({
   initialTopicId?: TopicId | null;
   initialSpreadId?: SpreadId;
   initialQuestion?: string;
+  /** Встроен в лендинг со своим H1: подпись вопроса в форме становится скрытой h2 */
+  embedded?: boolean;
+  /** Якорь стола, например "rasklad" для ссылки с CTA */
+  id?: string;
+  /** Что показать над колодой, пока задаётся вопрос (шапка лендинга); во время расклада скрывается */
+  children?: ReactNode;
 }) {
   const reduce = useReducedMotion() ?? false;
 
@@ -716,11 +725,14 @@ export function ReadingTable({
     <MotionConfig reducedMotion="user">
       <section
         ref={tableRef}
+        id={id}
         className={styles.table}
         data-phase={phase}
         aria-labelledby={phase === "ask" ? "ask-title" : "session-title"}
       >
         <div className={`page ${styles.tableInner}`}>
+          {phase === "ask" && children}
+
           {phase !== "ask" && (
             <header className={styles.session}>
               <h1 id="session-title" className={styles.sessionQuestion}>
@@ -793,6 +805,7 @@ export function ReadingTable({
                 spreadId={spreadId}
                 payments={payments}
                 prices={prices}
+                embedded={embedded}
                 onQuestion={setQuestion}
                 onTopic={setTopicId}
                 onSpread={setSpreadId}

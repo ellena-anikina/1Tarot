@@ -14,6 +14,8 @@ interface Props {
   payments: PaymentsInfo;
   /** цена трактовки каждого расклада прямо сейчас; 0 — бесплатно */
   prices: Record<SpreadId, number>;
+  /** Встроен в лендинг: заголовок страницы свой, подпись формы скрывается визуально */
+  embedded?: boolean;
   onQuestion: (q: string) => void;
   onTopic: (t: TopicId | null) => void;
   onSpread: (s: SpreadId) => void;
@@ -42,6 +44,7 @@ export function QuestionForm({
   spreadId,
   payments,
   prices,
+  embedded = false,
   onQuestion,
   onTopic,
   onSpread,
@@ -84,9 +87,15 @@ export function QuestionForm({
         onSubmit();
       }}
     >
-      <h1 id="ask-title" className={styles.ask}>
-        О чём вы хотите спросить карты?
-      </h1>
+      {embedded ? (
+        <h2 id="ask-title" className="visually-hidden">
+          О чём вы хотите спросить карты?
+        </h2>
+      ) : (
+        <h1 id="ask-title" className={styles.ask}>
+          О чём вы хотите спросить карты?
+        </h1>
+      )}
 
       {/* ym-disable-keys: если когда-нибудь включат Вебвизор, вопрос останется под звёздочками */}
       <textarea
