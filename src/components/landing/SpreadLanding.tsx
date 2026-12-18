@@ -5,60 +5,13 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { LITE_DECK } from "@/data/cards";
-import type { SpreadId } from "@/data/spreads";
-import { TOPIC_BY_ID, type TopicId } from "@/data/topics";
+import { landingSpreadId, type LandingData } from "@/data/landings";
 import { hasTestAccess, paymentsInfo } from "@/lib/payments/server";
 import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
+import { landingJsonLd } from "@/lib/landing-seo";
+import { JsonLd } from "@/components/JsonLd";
 import { ReadingTable } from "@/components/reading/ReadingTable";
 import styles from "./landing.module.css";
-
-export interface LandingSection {
-  /** Якорь раздела на странице, например "kak-podvesti-itogi" */
-  id: string;
-  title: string;
-  paragraphs?: string[];
-  /** Список после абзацев: вопросы, позиции расклада, признаки */
-  list?: { items: string[]; ordered?: boolean };
-  /** Абзацы после списка */
-  after?: string[];
-}
-
-export interface LandingLink {
-  href: string;
-  label: string;
-  /** Короткая подпись под ссылкой: «статья», «карта» и т. п. */
-  note?: string;
-}
-
-export interface LandingLinkGroup {
-  title: string;
-  items: LandingLink[];
-}
-
-export interface LandingFaqItem {
-  q: string;
-  a: string;
-}
-
-export interface LandingData {
-  /** H1 страницы */
-  title: string;
-  /** Лид под H1 */
-  lead: string;
-  /** Текст в хлебных крошках для текущей страницы; по умолчанию title */
-  crumb?: string;
-  topicId?: TopicId | null;
-  spreadId?: SpreadId;
-  question?: string;
-  sections: LandingSection[];
-  faq?: LandingFaqItem[];
-  faqTitle?: string;
-  /** Вопрос для размышления в конце текста */
-  reflection?: string;
-  links?: LandingLinkGroup[];
-  linksTitle?: string;
-  cta?: { text?: string; label?: string };
-}
 
 const DEFAULT_CTA_TEXT = "Попробуйте сами: задайте открытый вопрос и посмотрите, что подскажут карты.";
 const DEFAULT_CTA_LABEL = "Сделать расклад";
@@ -68,8 +21,8 @@ export async function SpreadLanding({ landing }: { landing: LandingData }) {
   const payments = paymentsInfo(testAccess);
   const faqTitle = landing.faqTitle ?? "Частые вопросы";
   const linksTitle = landing.linksTitle ?? "Почитать ещё";
-  // Если расклад в данных не задан, у темы может быть свой (например, у «Карты дня» — одна карта)
-  const initialSpreadId = landing.spreadId ?? (landing.topicId ? TOPIC_BY_ID[landing.topicId].spread : undefined);
+  // Расклад из данных, из темы или общий по умолчанию — тот же, что попадёт в JSON-LD
+  const initialSpreadId = landingSpreadId(landing);
 
   return (
     <>
@@ -170,6 +123,8 @@ export async function SpreadLanding({ landing }: { landing: LandingData }) {
           </aside>
         </div>
       </div>
+
+      <JsonLd data={landingJsonLd(landing)} />
     </>
   );
 }

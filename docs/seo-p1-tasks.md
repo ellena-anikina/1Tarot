@@ -33,10 +33,16 @@
   внутри стола (скрывается во время выбора карт), у `ReadingTable` появились `embedded`, `id` и `children`.
   Проверено в Chrome (1440 и 390 px, с оплатой и без): один H1, горизонтальной прокрутки нет.
 
-- [ ] **P1-04. SEO-обвязка лендинга.** Метаданные через `pageSeo()` (title, description, canonical, OG,
+- [x] **P1-04. SEO-обвязка лендинга.** Метаданные через `pageSeo()` (title, description, canonical, OG,
   keywords); JSON-LD: `BreadcrumbList`, `FAQPage`, `Product`/`Offer` с ценой и `priceCurrency: RUB`
   (закрывает отложенный пункт из P4).
   _Готово, когда:_ разметка проходит валидатор Яндекса и Google Rich Results без ошибок. (~1 ч)
+  _Сделано:_ `landingMetadata()` и `landingJsonLd()` в `src/lib/landing-seo.ts`, типы лендинга перенесены
+  в `src/data/landings.ts` (под P1-05); `SpreadLanding` сам рендерит JSON-LD. Цена и расклад в разметке
+  берутся из `PRICES` и `SPREADS`, для `Product` можно переопределить через `offer`. Проверено:
+  Schema Markup Validator — 0 ошибок; Яндекс.Валидатор микроразметки — все три типа распознаны;
+  Google Rich Results — 3 элемента без ошибок (у `Product` только необязательные подсказки
+  `shippingDetails` и `hasMerchantReturnPolicy`).
 
 - [ ] **P1-05. Реестр лендингов и sitemap.** `src/data/landings.ts` (slug, meta, H1, тема, расклад,
   вопрос, секции, FAQ, ссылки) + добавить все лендинги в `src/app/sitemap.ts` с `lastModified`
