@@ -16,6 +16,7 @@ import { looksComplete } from "@/lib/ai/reading-completion";
 import { buildDemoReading, streamDemo } from "@/lib/ai/demo";
 import { allowFreeReading, allowReading } from "@/lib/ai/rate-limit";
 import { appendReadingLog, describeStats, logAttempt, newReadingLog, type ReadingLogEntry } from "@/lib/ai/reading-log";
+import { appendTechLog, newTechLog, promptFingerprint } from "@/lib/ai/reading-tech-log";
 import { parseReadingRequest, type ReadingEvent } from "@/lib/reading-protocol";
 
 export const runtime = "nodejs";
@@ -54,6 +55,7 @@ function reportOnce(message: string) {
 }
 
 export async function POST(request: Request) {
+  const startedAt = Date.now();
   let body: unknown;
   try {
     body = await request.json();
@@ -91,6 +93,12 @@ export async function POST(request: Request) {
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      const tech = newTechLog(req, {
+        mode: cfg.mode === "demo" ? "demo" : limited ? "limited" : "ai",
+        paid,
+        testAccess,
+        startedAt,
+      });
       const send = (event: ReadingEvent) => {
         if (!abort.signal.aborted) controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
       };
@@ -113,6 +121,7 @@ export async function POST(request: Request) {
         if (cfg.mode === "demo") {
           send({ type: "meta", mode: "demo", detail: isDev ? cfg.reason : undefined });
           await sendDemo();
+          tech.outcome = abort.signal.aborted ? "aborted" : "demo";
           if (!abort.signal.aborted) settle();
         } else if (limited) {
           send({ type: "meta", mode: "demo" });
@@ -121,6 +130,7 @@ export async function POST(request: Request) {
             text: "Вы сделали много раскладов за последний час, поэтому сейчас показана базовая трактовка по значениям карт.",
           });
           await sendDemo();
+          tech.outcome = abort.signal.aborted ? "aborted" : "limited";
         } else {
           const { chain } = cfg;
           for (const problem of cfg.problems) {
@@ -131,6 +141,7 @@ export async function POST(request: Request) {
 
           const system = buildSystemPrompt();
           const user = buildUserPrompt(req);
+          tech.prompt = promptFingerprint(system);
           if (isDev) log = newReadingLog(req, system);
           let showDemo = true;
           /** трактовка уже дописана до конца; всё, что модель пришлёт после, — задвоение, посетителю не показываем */
@@ -206,12 +217,17 @@ export async function POST(request: Request) {
             );
             abort.signal.removeEventListener("abort", stopAttempt);
             if (abort.signal.aborted) {
-              log?.attempts.push(logAttempt(model, result));
+              tech.outcome = "aborted";
+              const stopped = logAttempt(model, result);
+              tech.attempts.push(stopped);
+              log?.attempts.push(stopped);
               return;
             }
             if (brokenFormat && next) {
               const why = "Начала не с первой позиции расклада — формат трактовки не соблюдён, ответ отброшен";
-              log?.attempts.push(logAttempt(model, { ok: false, produced: false, refused: false, why, stats: result.stats }));
+              const failedFormat = logAttempt(model, { ok: false, produced: false, refused: false, why, stats: result.stats });
+              tech.attempts.push(failedFormat);
+              log?.attempts.push(failedFormat);
               const failure = `${who(model)}: ${lowerFirst(why)}`;
               console.warn(`[reading] ${failure}`);
               tryNext(failure, next);
@@ -219,7 +235,9 @@ export async function POST(request: Request) {
             }
             // очень короткий ответ мог целиком остаться в придержанном начале
             if (held) pass(held);
-            log?.attempts.push(logAttempt(model, result));
+            const attemptLog = logAttempt(model, result);
+            tech.attempts.push(attemptLog);
+            log?.attempts.push(attemptLog);
             // соединение оборвалось уже после последнего раздела — трактовка получена целиком
             const deliveredAnyway = !result.ok && result.produced && looksComplete(answer);
             if (deliveredAnyway) {
@@ -227,14 +245,17 @@ export async function POST(request: Request) {
                 `[reading] ${who(model)}: соединение закрылось без сигнала «ответ окончен» (${lowerFirst(result.why)}), но трактовка пришла целиком — считаем её полученной`,
               );
               if (log) log.outcome = i > 0 ? "backup" : "ai";
+              tech.outcome = i > 0 ? "backup" : "ai";
               settle();
               showDemo = false;
               break;
             }
             if (result.ok) {
               if (i > 0) console.warn(`[reading] Ответила ${lowerFirst(who(model))}`);
+              const outcome = i > 0 ? "backup" : "ai";
+              tech.outcome = outcome;
               if (log) {
-                log.outcome = i > 0 ? "backup" : "ai";
+                log.outcome = outcome;
                 // скорость и токены — в терминал и в подпись «Отвечает ИИ» над трактовкой
                 const stats = describeStats(result.stats);
                 console.info(`[reading] ${who(model)}: ${stats}`);
@@ -250,6 +271,7 @@ export async function POST(request: Request) {
 
             if (result.produced) {
               // Часть трактовки посетитель уже видит — вторую, от другой модели, к ней не приклеиваем.
+              tech.outcome = "interrupted";
               if (log) log.outcome = "interrupted";
               send({
                 type: "notice",
@@ -266,6 +288,7 @@ export async function POST(request: Request) {
 
             // Отказ модели отвечать по существу — не технический сбой, запасной моделью его не обходим.
             if (result.refused || !next) {
+              tech.outcome = "demo";
               if (log) log.outcome = "demo";
               // Что ниже базовая трактовка, страница объясняет сама; причина сбоя — только при разработке.
               if (isDev) send({ type: "notice", text: `${failure}. Показана базовая трактовка.` });
@@ -276,22 +299,32 @@ export async function POST(request: Request) {
             tryNext(failure, next);
           }
 
-          if (showDemo) await sendDemo();
+          if (showDemo) {
+            await sendDemo();
+            if (abort.signal.aborted) tech.outcome = "aborted";
+          }
         }
         send({ type: "done" });
       } catch (err) {
         if (!abort.signal.aborted) {
+          tech.outcome = "error";
+          tech.error = err instanceof Error ? err.message : String(err);
           if (log) log.outcome = "error";
           console.error("[reading] непредвиденная ошибка:", err);
           send({ type: "error", text: "Не удалось составить трактовку. Попробуйте ещё раз." });
+        } else {
+          tech.outcome = "aborted";
         }
       } finally {
+        tech.durationMs = Date.now() - startedAt;
+        const writes: Promise<void>[] = [appendTechLog(tech)];
+        if (log) writes.push(appendReadingLog(log));
+        await Promise.allSettled(writes);
         try {
           controller.close();
         } catch {
           // поток уже закрыт — посетитель ушёл со страницы
         }
-        if (log) void appendReadingLog(log);
       }
     },
     cancel() {
