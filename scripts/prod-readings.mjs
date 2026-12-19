@@ -9,9 +9,14 @@
 //   npm run readings:prod -- --outcome error,demo — только нужные итоги
 //
 // Ключи берутся из переменных окружения, а если их там нет — из variables.env и .env.local.
+// Если публичный endpoint `s3.twcstorage.ru` не отвечает из локальной сети, скрипт
+// повторяет чтение через внутренний endpoint панели Timeweb `https://panel.s3.twcstorage.ru`
+// (им же пользуется веб-интерфейс хранилища).
 
 import { existsSync, readFileSync } from "node:fs";
 import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
+
+const FALLBACK_ENDPOINT = "https://panel.s3.twcstorage.ru";
 
 const WANTED = [
   "READINGS_S3_ENDPOINT",
@@ -101,6 +106,66 @@ function config() {
   return { endpoint, region, bucket, accessKeyId, secretAccessKey };
 }
 
+function makeClient(cfg, endpoint) {
+  return new S3Client({
+    endpoint,
+    region: cfg.region,
+    forcePathStyle: true,
+    credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
+  });
+}
+
+function isConnectionError(err) {
+  const code = err?.code || err?.name || err?.cause?.code || "";
+  const message = err instanceof Error ? err.message : String(err);
+  return /ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|socket hang up|timed? ?out/i.test(
+    `${code} ${message}`,
+  );
+}
+
+async function readEntries(client, cfg, opts) {
+  const prefix = opts.date ? `readings/${opts.date}/` : "readings/";
+  const keys = [];
+  let token;
+  do {
+    const page = await client.send(
+      new ListObjectsV2Command({
+        Bucket: cfg.bucket,
+        Prefix: prefix,
+        MaxKeys: 1000,
+        ContinuationToken: token,
+      }),
+    );
+    for (const item of page.Contents ?? []) {
+      if (item.Key && item.Key.endsWith(".json")) keys.push(item.Key);
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  keys.sort();
+
+  const candidates = opts.since
+    ? keys.filter((key) => {
+        const day = /^readings\/(\d{4}-\d{2}-\d{2})\//.exec(key)?.[1];
+        return !!day && day >= opts.since;
+      })
+    : keys;
+
+  const selected = [];
+  for (let i = candidates.length - 1; i >= 0; i--) {
+    if (opts.limit > 0 && selected.length >= opts.limit) break;
+    const response = await client.send(new GetObjectCommand({ Bucket: cfg.bucket, Key: candidates[i] }));
+    if (!response.Body) continue;
+    const bytes = await response.Body.transformToByteArray();
+    const entry = JSON.parse(Buffer.from(bytes).toString("utf8"));
+    if (opts.outcomes && !opts.outcomes.has(entry.outcome)) continue;
+    selected.push(entry);
+  }
+  selected.reverse();
+  return selected;
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
@@ -109,56 +174,25 @@ async function main() {
   }
   loadEnvFiles();
   const cfg = config();
-  const client = new S3Client({
-    endpoint: cfg.endpoint,
-    region: cfg.region,
-    forcePathStyle: true,
-    credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
-  });
+  let client = makeClient(cfg, cfg.endpoint);
+  let entries;
   try {
-    const prefix = opts.date ? `readings/${opts.date}/` : "readings/";
-    const keys = [];
-    let token;
-    do {
-      const page = await client.send(
-        new ListObjectsV2Command({
-          Bucket: cfg.bucket,
-          Prefix: prefix,
-          MaxKeys: 1000,
-          ContinuationToken: token,
-        }),
-      );
-      for (const item of page.Contents ?? []) {
-        if (item.Key && item.Key.endsWith(".json")) keys.push(item.Key);
-      }
-      token = page.IsTruncated ? page.NextContinuationToken : undefined;
-    } while (token);
-    keys.sort();
-
-    const candidates = opts.since
-      ? keys.filter((key) => {
-          const day = /^readings\/(\d{4}-\d{2}-\d{2})\//.exec(key)?.[1];
-          return !!day && day >= opts.since;
-        })
-      : keys;
-
-    const selected = [];
-    for (let i = candidates.length - 1; i >= 0; i--) {
-      if (opts.limit > 0 && selected.length >= opts.limit) break;
-      const response = await client.send(new GetObjectCommand({ Bucket: cfg.bucket, Key: candidates[i] }));
-      if (!response.Body) continue;
-      const bytes = await response.Body.transformToByteArray();
-      const entry = JSON.parse(Buffer.from(bytes).toString("utf8"));
-      if (opts.outcomes && !opts.outcomes.has(entry.outcome)) continue;
-      selected.push(entry);
-    }
-    selected.reverse();
-    for (const entry of selected) console.log(JSON.stringify(entry));
+    entries = await readEntries(client, cfg, opts);
+  } catch (err) {
+    const endpointHost = new URL(cfg.endpoint).host;
+    const canFallback =
+      endpointHost !== new URL(FALLBACK_ENDPOINT).host && isConnectionError(err);
+    if (!canFallback) throw err;
+    client.destroy();
+    console.error(
+      `[readings:prod] ${cfg.endpoint} не отвечает (${err instanceof Error ? err.message : String(err)}), пробую ${FALLBACK_ENDPOINT}`,
+    );
+    client = makeClient(cfg, FALLBACK_ENDPOINT);
+    entries = await readEntries(client, cfg, opts);
   } finally {
     client.destroy();
   }
+  for (const entry of entries) console.log(JSON.stringify(entry));
 }
 
 main().catch((err) => {

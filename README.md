@@ -98,6 +98,8 @@ npm run readings:prod -- --since 2026-12-18     # начиная с даты
 npm run readings:prod -- --outcome error,demo   # только нужные итоги
 ```
 
+Если публичный `https://s3.twcstorage.ru` не отвечает из локальной сети (`ECONNRESET`, таймаут), скрипт сам повторяет чтение через внутренний endpoint панели Timeweb `https://panel.s3.twcstorage.ru` (тот же S3 API). Вручную его можно задать через `READINGS_S3_ENDPOINT=https://panel.s3.twcstorage.ru`.
+
 ## Оплата
 
 Оплата работает в одном из трёх режимов — переменная `PAYMENTS_MODE`:
