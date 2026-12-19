@@ -213,7 +213,7 @@ export async function POST(request: Request) {
                 held = null;
                 pass(out);
               },
-              { withUsage: isDev },
+              { withUsage: true },
             );
             abort.signal.removeEventListener("abort", stopAttempt);
             if (abort.signal.aborted) {

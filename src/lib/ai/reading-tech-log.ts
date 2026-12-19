@@ -5,7 +5,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import type { ReadingRequest } from "@/lib/reading-protocol";
+import type { AttemptCost } from "./cost";
 import type { LoggedAttempt } from "./reading-log";
+
+export interface TotalCost {
+  currency: "RUB";
+  /** сумма оценок по всем попыткам расклада */
+  amount: number;
+  estimated: true;
+}
 
 export type TechLogMode = "ai" | "demo" | "limited";
 export type TechLogOutcome = "ai" | "backup" | "interrupted" | "demo" | "limited" | "aborted" | "error";
@@ -28,6 +36,8 @@ export interface TechLogEntry {
   /** отпечаток системной инструкции — только в режиме ИИ */
   prompt?: string;
   attempts: LoggedAttempt[];
+  /** суммарная оценка стоимости расклада по попыткам (если тариф известен) */
+  cost?: TotalCost;
   /** непредвиденная ошибка сервера */
   error?: string;
 }
@@ -120,8 +130,22 @@ function s3Client(cfg: TechLogConfig): S3Client {
   return client;
 }
 
-function serializable(entry: TechLogEntry): TechLogEntry {
+/** Суммарная оценка расклада по уже посчитанным попыткам (только если все они в одной валюте). */
+export function totalAttemptCost(attempts: Array<{ cost?: AttemptCost }>): TotalCost | undefined {
+  const costs = attempts.map((attempt) => attempt.cost).filter((cost): cost is AttemptCost => !!cost);
+  if (costs.length === 0) return undefined;
+  const currencies = new Set(costs.map((cost) => cost.currency));
+  if (currencies.size !== 1) return undefined;
+  const amount = costs.reduce((sum, cost) => sum + cost.amount, 0);
   return {
+    currency: costs[0].currency,
+    amount: Math.round(amount * 10000) / 10000,
+    estimated: true,
+  };
+}
+
+export function serializeTechLog(entry: TechLogEntry): TechLogEntry {
+  const result: TechLogEntry = {
     ...entry,
     attempts: entry.attempts.map((attempt) => ({
       ...attempt,
@@ -130,6 +154,10 @@ function serializable(entry: TechLogEntry): TechLogEntry {
     })),
     error: clipError(entry.error),
   };
+  const cost = totalAttemptCost(entry.attempts);
+  if (cost) result.cost = cost;
+  else delete result.cost;
+  return result;
 }
 
 function errorText(err: unknown): string {
@@ -150,7 +178,7 @@ export async function appendTechLog(entry: TechLogEntry): Promise<void> {
       new PutObjectCommand({
         Bucket: cfg.bucket,
         Key: techLogKey(entry),
-        Body: `${JSON.stringify(serializable(entry))}\n`,
+        Body: `${JSON.stringify(serializeTechLog(entry))}\n`,
         ContentType: "application/json; charset=utf-8",
       }),
       { abortSignal: AbortSignal.timeout(5000) },

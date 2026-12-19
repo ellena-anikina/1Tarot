@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/payments/robokassa.test.ts tests/ai/reading-tech-log.test.ts",
+    "test": "node --test tests/payments/robokassa.test.ts tests/ai/reading-tech-log.test.ts tests/ai/cost.test.ts",
     "readings:prod": "node scripts/prod-readings.mjs",
     "cards:prepare": "node scripts/prepare-cards.mjs",
     "bot": "node bot/scripts/build.mjs && node --no-deprecation bot/dist/bot.cjs",

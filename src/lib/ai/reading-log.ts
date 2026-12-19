@@ -9,6 +9,7 @@ import { CARDS } from "@/data/cards";
 import { SPREADS } from "@/data/spreads";
 import type { ReadingRequest } from "@/lib/reading-protocol";
 import type { AiReady } from "./config";
+import { estimateAttemptCost, type AttemptCost } from "./cost";
 import type { Attempt, AttemptStats } from "./providers";
 
 const LOG_DIR = path.join(process.cwd(), "logs");
@@ -32,6 +33,8 @@ export interface LoggedAttempt extends AttemptStats {
   ok: boolean;
   /** понятная причина сбоя */
   why?: string;
+  /** оценка стоимости попытки, если провайдер и модель есть в тарифе */
+  cost?: AttemptCost;
 }
 
 export interface ReadingLogEntry {
@@ -78,6 +81,7 @@ function apiHost(cfg: AiReady): string | undefined {
 }
 
 export function logAttempt(cfg: AiReady, result: Attempt): LoggedAttempt {
+  const cost = estimateAttemptCost(cfg, result.stats);
   return {
     slot: cfg.title,
     provider: cfg.provider,
@@ -86,6 +90,7 @@ export function logAttempt(cfg: AiReady, result: Attempt): LoggedAttempt {
     ok: result.ok,
     why: result.ok ? undefined : result.why,
     ...result.stats,
+    ...(cost ? { cost } : {}),
   };
 }
 

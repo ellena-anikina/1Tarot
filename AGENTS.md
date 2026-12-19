@@ -50,7 +50,8 @@ npm run readings:prod -- --limit 0              # все найденные за
 | `testAccess` | открыт ли по тестовой ссылке/коду доступа |
 | `durationMs` | сколько шло обслуживание от приёма запроса до конца потока, мс |
 | `prompt` | 8-символьный SHA-256 отпечаток системной инструкции (не содержит пользовательских данных) |
-| `attempts` | попытки моделей по порядку: `slot`, `provider`, `host`, `model`, `ok`, `why`, тайминги (`firstThoughtMs`, `firstTextMs`, `totalMs`), токены `usage` (`input`, `output`, `reasoning`), при наличии `servedModel`, `effort`, `effortRejected`, техническая цепочка `error` |
+| `attempts` | попытки моделей по порядку: `slot`, `provider`, `host`, `model`, `ok`, `why`, тайминги (`firstThoughtMs`, `firstTextMs`, `totalMs`), токены `usage` (`input`, `output`, `reasoning`), при наличии `servedModel`, `effort`, `effortRejected`, техническая цепочка `error`, оценка стоимости `cost` (`currency`, `amount`, `units`, `rate`, `estimated`) |
+| `cost` | суммарная оценка стоимости расклада по попыткам: `currency`, `amount`, `estimated` (если хотя бы у одной попытки есть оценка) |
 | `error` | непредвиденная ошибка сервера (если была) |
 
 Итоги `outcome`:
@@ -64,6 +65,8 @@ npm run readings:prod -- --limit 0              # все найденные за
 - `error` — непредвиденная ошибка сервера.
 
 Причины сбоев (`why`, `error`) обрезаются до 500 символов при записи. `aborted` — уход посетителя, а не сбой модели; для анализа качества ответов смотрите `attempts[].ok`, `outcome=demo` и `outcome=interrupted`.
+
+Стоимость (`attempts[].cost`, `cost`) — только оценка по токенам и тарифу Tokenator, а не факт списания: `units` считаются как `input × множитель входа + output × множитель выхода`, `amount` — рубли по цене миллиона токенов пакета (`TOKENATOR_RUB_PER_MILLION_UNITS`, по умолчанию 23,5 ₽). Множители моделей — в `src/lib/ai/cost.ts`; для неизвестной модели или другого провайдера `cost` не пишется. При смене тарифа обновляйте `cost.ts`, цену — переменной окружения, а старые записи не пересчитывайте: в них сохранён `rate`, по которому они посчитаны.
 
 ### Правила для агента
 
