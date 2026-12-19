@@ -80,3 +80,14 @@ export interface LandingData {
 export function landingSpreadId(landing: Pick<LandingData, "spreadId" | "topicId">): SpreadId {
   return landing.spreadId ?? (landing.topicId ? TOPIC_BY_ID[landing.topicId].spread : undefined) ?? FEATURED_SPREAD;
 }
+
+/**
+ * Реестр готовых лендингов. Страницы добавляются сюда по одной (P1-06…P1-11);
+ * отсюда же берут адреса маршрут /[slug] и sitemap.xml.
+ */
+export const LANDINGS: LandingData[] = [];
+
+/** Лендинг по slug; undefined — такой страницы нет. */
+export function getLanding(slug: string): LandingData | undefined {
+  return LANDINGS.find((landing) => landing.slug === slug);
+}

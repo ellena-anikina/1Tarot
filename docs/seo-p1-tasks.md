@@ -44,10 +44,14 @@
   Google Rich Results — 3 элемента без ошибок (у `Product` только необязательные подсказки
   `shippingDetails` и `hasMerchantReturnPolicy`).
 
-- [ ] **P1-05. Реестр лендингов и sitemap.** `src/data/landings.ts` (slug, meta, H1, тема, расклад,
+- [x] **P1-05. Реестр лендингов и sitemap.** `src/data/landings.ts` (slug, meta, H1, тема, расклад,
   вопрос, секции, FAQ, ссылки) + добавить все лендинги в `src/app/sitemap.ts` с `lastModified`
   из `SITE.contentUpdated` и `priority: 0.9`.
   _Готово, когда:_ `sitemap.xml` в сборке содержит 6 новых URL. (~45 мин)
+  _Сделано:_ реестр `LANDINGS` и `getLanding()` в `src/data/landings.ts`, общий маршрут
+  `src/app/[slug]/page.tsx`; sitemap берёт URL из реестра с `lastModified` из `SITE.contentUpdated`
+  и `priority: 0.9`. По решению владелицы страницы добавляются в реестр по одной (P1-06…P1-11),
+  поэтому все 6 URL появятся в sitemap после P1-11 — проверить в P1-16.
 
 ## Блок 1. Страницы (контент + сборка)
 
@@ -99,7 +103,7 @@
 
 - [ ] **P1-16. Проверка.** `npm run typecheck`, `npm test`, `npm run build`; ручной проход всех 6 страниц
   (десктоп + телефон): один H1, title/description, canonical, OG, микроразметка, предвыбор работает,
-  инструмент доводит до трактовки, внутренние ссылки не ведут в 404. (~1 ч)
+  инструмент доводит до трактовки, внутренние ссылки не ведут в 404; `sitemap.xml` содержит все 6 URL. (~1 ч)
 - [ ] **P1-17. Деплой и индексация.** Пуш → деплой; проверить live-коды 200 и `sitemap.xml`;
   отправить 6 URL в «Переобход страниц» Вебмастера и запросить индексирование в Search Console. (~30 мин)
 - [ ] **P1-18. Документация.** Обновить README (как добавить лендинг), CLAUDE.md (решение про лендинги),
