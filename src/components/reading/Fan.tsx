@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { buildFanCards, fanCardAtPoint, fanGeometry } from "@/lib/fan-geometry";
 import styles from "./reading.module.css";
 
 interface Props {
@@ -40,31 +41,8 @@ export function Fan({ total, taken, canPick, onPick }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  const geo = useMemo(() => {
-    const W = Math.max(width, 280);
-    const cw = Math.round(Math.min(72, Math.max(46, W * 0.074)));
-    const ch = cw * 1.715;
-    const R = W * (W < 640 ? 1 : 0.86);
-    const half = W / 2 - cw / 2 - 8;
-    const thetaMax = Math.asin(Math.min(0.97, half / R));
-    const lift = Math.round(ch * 0.22) + 6;
-    const sag = R * (1 - Math.cos(thetaMax));
-    return { W, cw, ch, R, thetaMax, lift, height: Math.ceil(ch + sag + lift + 10) };
-  }, [width]);
-
-  const cards = useMemo(
-    () =>
-      Array.from({ length: total }, (_, i) => {
-        const theta = total === 1 ? 0 : -geo.thetaMax + (2 * geo.thetaMax * i) / (total - 1);
-        return {
-          i,
-          deg: (theta * 180) / Math.PI,
-          left: geo.W / 2 + geo.R * Math.sin(theta) - geo.cw / 2,
-          top: geo.lift + geo.R * (1 - Math.cos(theta)),
-        };
-      }),
-    [geo, total]
-  );
+  const geo = useMemo(() => fanGeometry(width), [width]);
+  const cards = useMemo(() => buildFanCards(geo, total), [geo, total]);
 
   const nearestFree = (i: number): number | null => {
     for (let d = 0; d < total; d++) {
@@ -74,14 +52,11 @@ export function Fan({ total, taken, canPick, onPick }: Props) {
     return null;
   };
 
-  const indexAt = (clientX: number): number | null => {
+  const indexAt = (clientX: number, clientY: number): number | null => {
     const el = ref.current;
     if (!el) return null;
     const rect = el.getBoundingClientRect();
-    const dx = clientX - rect.left - geo.W / 2;
-    const theta = Math.asin(Math.max(-1, Math.min(1, dx / geo.R)));
-    const raw = Math.round(((theta + geo.thetaMax) / (2 * geo.thetaMax)) * (total - 1));
-    return nearestFree(Math.max(0, Math.min(total - 1, raw)));
+    return fanCardAtPoint(cards, geo, clientX - rect.left, clientY - rect.top, takenSet);
   };
 
   const pick = (i: number | null) => {
@@ -115,15 +90,15 @@ export function Fan({ total, taken, canPick, onPick }: Props) {
   const handlers = {
     onPointerDown(e: PointerEvent<HTMLDivElement>) {
       pressed.current = true;
-      setHover(indexAt(e.clientX));
+      setHover(indexAt(e.clientX, e.clientY));
     },
     onPointerMove(e: PointerEvent<HTMLDivElement>) {
-      if (e.pointerType === "mouse" || pressed.current) setHover(indexAt(e.clientX));
+      if (e.pointerType === "mouse" || pressed.current) setHover(indexAt(e.clientX, e.clientY));
     },
     onPointerUp(e: PointerEvent<HTMLDivElement>) {
       if (!pressed.current) return;
       pressed.current = false;
-      pick(indexAt(e.clientX));
+      pick(indexAt(e.clientX, e.clientY));
       if (e.pointerType !== "mouse") setHover(null);
     },
     onPointerCancel() {
