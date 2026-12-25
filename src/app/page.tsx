@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { ReadingTable } from "@/components/reading/ReadingTable";
 import { JsonLd } from "@/components/JsonLd";
 import { CARDS, LITE_DECK } from "@/data/cards";
+import { LANDINGS } from "@/data/landings";
 import { getAllPosts, formatDate } from "@/lib/blog";
 import { hasTestAccess, paymentsInfo } from "@/lib/payments/server";
 import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
@@ -111,6 +112,24 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <p className={styles.indexMore}>
             <Link href="/karty">Все 78 карт и их значения</Link>
           </p>
+        </section>
+
+        <section className={styles.landings} aria-labelledby="landings-title">
+          <h2 id="landings-title">Расклады по темам</h2>
+          <p className={styles.landingsIntro}>
+            Если хочется сразу перейти к своей теме — у каждого расклада есть отдельная страница с подсказками,
+            примерами и уже выбранным раскладом.
+          </p>
+          <ul className={styles.landingsGrid}>
+            {LANDINGS.map((landing) => (
+              <li key={landing.slug}>
+                <Link href={`/${landing.slug}`} className={styles.landingLink}>
+                  <span className={styles.landingTitle}>{landing.title}</span>
+                  {landing.short && <span className={styles.landingNote}>{landing.short}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {posts.length > 0 && (
