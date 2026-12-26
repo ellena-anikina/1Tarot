@@ -1,5 +1,7 @@
 # Этап 2. Проект интеграции Robokassa
 
+> **Статус на 26.12.2026: исторический документ.** Решено перейти на бесплатную модель и отключить оплату (переход ещё не выполнен). Файл оставлен как история интеграции; актуальные решения — `CLAUDE.md` и `docs/free-model-plan.md`.
+
 Дата: 27 ноября 2026  
 Основа: `01-audit.md`, документация Robokassa (`pay-interface`, `notifications-and-redirects`, `testing-mode`, `holding`, `refund-api`, `xml-interfaces`, `fiscalization`).  
 Код на этом этапе не меняется.
