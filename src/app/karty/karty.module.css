@@ -13,6 +13,34 @@
   color: var(--text-muted);
 }
 
+.head .spreads {
+  margin-top: 18px;
+  max-width: none;
+  font-size: 1rem;
+  line-height: 1.6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 2px;
+}
+.spreadsLabel {
+  margin-right: 5px;
+}
+.spreadItem {
+  white-space: nowrap;
+}
+.spreads a {
+  color: var(--accent-text);
+  text-decoration-color: var(--line-strong);
+}
+.spreads a:hover {
+  text-decoration-color: var(--accent);
+}
+.sep {
+  margin: 0 7px;
+  color: var(--text-muted);
+}
+
 .jump {
   display: flex;
   flex-wrap: wrap;

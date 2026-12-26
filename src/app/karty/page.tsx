@@ -28,6 +28,14 @@ const SUIT_INTRO: Record<Suit, string> = {
   pentacles: "Стихия Земли: деньги, работа, тело и повседневные дела.",
 };
 
+const SPREAD_LINKS = [
+  { href: "/rasklad-na-situaciyu", label: "на ситуацию" },
+  { href: "/rasklad-na-otnosheniya", label: "на отношения" },
+  { href: "/rasklad-na-rabotu", label: "на работу и деньги" },
+  { href: "/keltskiy-krest", label: "Кельтский крест" },
+  { href: "/karta-dnya", label: "Карта дня" },
+];
+
 export default function CardsIndexPage() {
   const groups: Group[] = [
     {
@@ -51,6 +59,19 @@ export default function CardsIndexPage() {
         <p>
           Все 78 карт колоды Райдера–Уэйта: что изображено на карте, что она значит в прямом и перевёрнутом положении,
           в любви и в работе, какой совет даёт и над каким вопросом предлагает подумать.
+        </p>
+        <p className={styles.spreads}>
+          <span className={styles.spreadsLabel}>Сделать расклад:</span>
+          {SPREAD_LINKS.map((item, i) => (
+            <span key={item.href} className={styles.spreadItem}>
+              {i > 0 && (
+                <span className={styles.sep} aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <Link href={item.href}>{item.label}</Link>
+            </span>
+          ))}
         </p>
         <nav className={styles.jump} aria-label="Разделы колоды">
           {groups.map((g) => (
