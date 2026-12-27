@@ -56,7 +56,7 @@ export default async function PostPage({ params }: Params) {
 
       <aside className={styles.cta}>
         <p>Попробуйте сами: задайте открытый вопрос и посмотрите, что подскажут карты.</p>
-        <Link href="/" className="btn btn-primary">
+        <Link href="/rasklad-na-situaciyu" className="btn btn-primary">
           Сделать расклад
         </Link>
       </aside>
