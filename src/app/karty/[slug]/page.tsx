@@ -44,6 +44,14 @@ export default async function CardPage({ params }: Params) {
     ? `Младший аркан, масть ${SUITS[card.suit].name}, стихия ${SUITS[card.suit].element}`
     : `Старший аркан ${card.numeral}`;
   const url = `${SITE.url}/karty/${card.slug}`;
+  const thematic =
+    card.suit === "cups"
+      ? { href: "/rasklad-na-otnosheniya", label: "Расклад на отношения" }
+      : card.suit === "pentacles"
+        ? { href: "/rasklad-na-rabotu", label: "Расклад на работу и деньги" }
+        : card.arcana === "major"
+          ? { href: "/?topic=decision&spread=three", label: "Разобрать свой выбор" }
+          : null;
 
   return (
     <article className={`page ${styles.wrap}`}>
@@ -91,9 +99,16 @@ export default async function CardPage({ params }: Params) {
 
           <div className={styles.cta}>
             <p>Как эта карта говорит о вашей ситуации? Задайте вопрос и вытяните свои карты.</p>
-            <Link href="/" className="btn btn-primary">
-              Сделать расклад
-            </Link>
+            <div className={styles.ctaActions}>
+              <Link href="/rasklad-na-situaciyu" className="btn btn-primary">
+                Разобрать ситуацию на 3 картах
+              </Link>
+              {thematic && (
+                <Link href={thematic.href} className={styles.ctaMore}>
+                  {thematic.label}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>

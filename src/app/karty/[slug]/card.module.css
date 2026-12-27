@@ -83,6 +83,22 @@
 .cta p {
   color: var(--text-muted);
 }
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.ctaMore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  text-decoration-color: var(--line-strong);
+}
+.ctaMore:hover {
+  text-decoration-color: var(--accent);
+}
 
 .pager {
   display: flex;
