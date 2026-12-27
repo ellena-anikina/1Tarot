@@ -213,6 +213,10 @@
 .spreadOption:has(input:checked) .glyph {
   color: var(--accent);
 }
+.spreadOption:has(input:checked) .spreadSummary,
+.spreadOption:has(input:checked) .spreadCards {
+  color: var(--chip-on-text);
+}
 .spreadName {
   font-weight: 500;
   font-size: 1rem;

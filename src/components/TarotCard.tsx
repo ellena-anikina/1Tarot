@@ -29,6 +29,7 @@ export function CardFace({ slug, name, reversed, eager, sizes = "180px", alt }: 
         height={1054}
         alt={alt ?? `Карта Таро «${name}»${reversed ? " в перевёрнутом положении" : ""}`}
         loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
         decoding="async"
         draggable={false}
       />
