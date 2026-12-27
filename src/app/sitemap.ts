@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE.url;
   const posts = getAllPosts();
   const latestPost = posts[0] ? new Date(posts[0].updated ?? posts[0].date) : new Date();
-  // Главная и /karty меняются не только со статьями (цены, тексты, расклады) — берём самую свежую из дат.
+  // Главная и /karty меняются не только со статьями (тексты, расклады) — берём самую свежую из дат.
   const contentUpdated = new Date(SITE.contentUpdated);
   const pagesUpdated = contentUpdated > latestPost ? contentUpdated : latestPost;
 
@@ -40,6 +40,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     // Публичные юридические документы открыты для поиска (решено 17.12.2026).
     { url: `${base}/oferta`, lastModified: new Date(OFFER_DATE), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${base}/privacy`, lastModified: new Date("2026-12-13"), changeFrequency: "yearly", priority: 0.3 },
+    { url: `${base}/privacy`, lastModified: new Date("2026-12-27"), changeFrequency: "yearly", priority: 0.3 },
   ];
 }

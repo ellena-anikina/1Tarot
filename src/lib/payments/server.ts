@@ -53,25 +53,13 @@ import { validTestAccessToken } from "./test-access";
 
 export type PaymentsMode = "off" | "mock" | "robokassa";
 
-let warned = false;
-
 /**
- * PAYMENTS_MODE: off — всё бесплатно; mock (по умолчанию) — тестовая оплата без денег;
- * robokassa — настоящий платёжный сервис.
- * Неизвестное значение в разработке даёт mock, а на боевом сайте — off: опечатка не должна
- * незаметно включать тестовую оплату там, где принимаются настоящие деньги.
+ * Бесплатная модель: приём платежей за расклады отключён на уровне кода.
+ * Старый платёжный контур (Robokassa, /oplata, /api/payments) оставлен в репозитории
+ * неактивным, пока владелица не решит, как принимать добровольную поддержку.
  */
 export function paymentsMode(): PaymentsMode {
-  const raw = (process.env.PAYMENTS_MODE ?? "").trim().toLowerCase();
-  if (raw === "off") return "off";
-  if (raw === "robokassa") return "robokassa";
-  if (raw === "mock" || raw === "") return "mock";
-  if (!warned) {
-    warned = true;
-    const fallback = process.env.NODE_ENV === "production" ? "off" : "mock";
-    console.error(`[payment] PAYMENTS_MODE=${raw}: неизвестный режим. Включён ${fallback}.`);
-  }
-  return process.env.NODE_ENV === "production" ? "off" : "mock";
+  return "off";
 }
 
 export function paymentsInfo(testAccess = false): PaymentsInfo {

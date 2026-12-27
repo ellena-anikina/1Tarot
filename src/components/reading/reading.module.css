@@ -256,11 +256,11 @@
   font-size: 0.9rem;
   color: var(--text-muted);
 }
-.priceNote {
+.freeNote {
   max-width: 62ch;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--accent-text);
 }
 
 /* ================= напоминание о неоконченном раскладе ================= */

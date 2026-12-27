@@ -18,7 +18,7 @@ export interface Spread {
   cardsLabel: string;
   /** одна строка под названием в выборе расклада */
   summary: string;
-  /** что даст персональная трактовка — на экране оплаты */
+  /** что даст персональная трактовка */
   promise: string;
   positions: SpreadPosition[];
 }
@@ -69,6 +69,9 @@ export const SPREADS: Record<SpreadId, Spread> = {
 };
 
 export const SPREAD_LIST: Spread[] = [SPREADS.one, SPREADS.three, SPREADS.celtic];
+
+/** Расклад, который выбран сразу и помечен как основной. */
+export const FEATURED_SPREAD: SpreadId = "three";
 
 export const isSpreadId = (v: unknown): v is SpreadId => v === "one" || v === "three" || v === "celtic";
 

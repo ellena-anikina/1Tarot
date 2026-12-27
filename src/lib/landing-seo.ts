@@ -1,12 +1,11 @@
 // SEO-обвязка лендингов: метаданные и структурированные данные schema.org.
-// Все ссылки и цены берутся из тех же данных, что видит посетитель, — без расхождений.
+// Все ссылки берутся из тех же данных, что видит посетитель, — без расхождений.
 
 import type { Metadata } from "next";
-import { PRICES } from "@/config/pricing";
 import { SITE } from "@/config/site";
 import { landingSpreadId, type LandingData } from "@/data/landings";
 import { SPREADS } from "@/data/spreads";
-import { DEFAULT_OG_IMAGE, pageSeo } from "./seo";
+import { pageSeo } from "./seo";
 
 /** Метаданные лендинга: title, description, canonical, OG и keywords — через общий pageSeo(). */
 export function landingMetadata(landing: LandingData): Metadata {
@@ -18,15 +17,11 @@ export function landingMetadata(landing: LandingData): Metadata {
   });
 }
 
-/**
- * JSON-LD лендинга: хлебные крошки, вопросы-ответы и услуга с ценой в рублях.
- * Product/Offer закрывает отложенный пункт P4: поисковики видят цену расклада.
- */
+/** JSON-LD лендинга: хлебные крошки, вопросы-ответы и бесплатное веб-приложение. */
 export function landingJsonLd(landing: LandingData): Record<string, unknown> {
   const url = `${SITE.url}/${landing.slug}`;
   const spreadId = landingSpreadId(landing);
   const spread = SPREADS[spreadId];
-  const price = landing.offer?.price ?? PRICES[spreadId];
 
   const graph: Record<string, unknown>[] = [
     {
@@ -37,20 +32,14 @@ export function landingJsonLd(landing: LandingData): Record<string, unknown> {
       ],
     },
     {
-      "@type": "Product",
-      name: landing.offer?.name ?? `${spread.title} — расклад таро`,
-      description: landing.offer?.description ?? spread.promise,
-      image: `${SITE.url}${DEFAULT_OG_IMAGE.url}`,
-      brand: { "@type": "Brand", name: SITE.name },
+      "@type": "WebApplication",
+      name: `${landing.title} — расклад таро`,
+      description: spread.promise,
+      applicationCategory: "LifestyleApplication",
+      operatingSystem: "Any",
       url,
-      offers: {
-        "@type": "Offer",
-        url,
-        price: String(price),
-        priceCurrency: "RUB",
-        availability: "https://schema.org/InStock",
-        seller: { "@type": "Organization", name: SITE.name, url: SITE.url },
-      },
+      isAccessibleForFree: true,
+      provider: { "@type": "Organization", name: SITE.name, url: SITE.url },
     },
   ];
 

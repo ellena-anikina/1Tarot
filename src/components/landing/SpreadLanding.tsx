@@ -2,12 +2,9 @@
 // шапка с H1 и лидом, встроенный стол ReadingTable с предвыбором, текст, вопрос для размышления,
 // FAQ, ссылки «Почитать ещё» и CTA. Страницы-лендинги — тонкие обёртки с данными LandingData.
 
-import { cookies } from "next/headers";
 import Link from "next/link";
 import { LITE_DECK } from "@/data/cards";
 import { landingSpreadId, type LandingData } from "@/data/landings";
-import { hasTestAccess, paymentsInfo } from "@/lib/payments/server";
-import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
 import { landingJsonLd } from "@/lib/landing-seo";
 import { JsonLd } from "@/components/JsonLd";
 import { ReadingTable } from "@/components/reading/ReadingTable";
@@ -17,8 +14,6 @@ const DEFAULT_CTA_TEXT = "Попробуйте сами: задайте откр
 const DEFAULT_CTA_LABEL = "Сделать расклад";
 
 export async function SpreadLanding({ landing }: { landing: LandingData }) {
-  const testAccess = hasTestAccess((await cookies()).get(TEST_ACCESS_COOKIE)?.value);
-  const payments = paymentsInfo(testAccess);
   const faqTitle = landing.faqTitle ?? "Частые вопросы";
   const linksTitle = landing.linksTitle ?? "Почитать ещё";
   // Расклад из данных, из темы или общий по умолчанию — тот же, что попадёт в JSON-LD
@@ -28,7 +23,6 @@ export async function SpreadLanding({ landing }: { landing: LandingData }) {
     <>
       <ReadingTable
         deck={LITE_DECK}
-        payments={payments}
         initialTopicId={landing.topicId}
         initialSpreadId={initialSpreadId}
         initialQuestion={landing.question}

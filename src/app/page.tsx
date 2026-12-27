@@ -1,42 +1,23 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { ReadingTable } from "@/components/reading/ReadingTable";
 import { JsonLd } from "@/components/JsonLd";
 import { CARDS, LITE_DECK } from "@/data/cards";
 import { LANDINGS } from "@/data/landings";
 import { getAllPosts, formatDate } from "@/lib/blog";
-import { hasTestAccess, paymentsInfo } from "@/lib/payments/server";
-import { TEST_ACCESS_COOKIE } from "@/lib/payments/test-access";
 import { SITE } from "@/config/site";
 import { SELLER } from "@/config/seller";
-import { FREE_PER_DAY, FREE_SPREAD, PRICES, formatRub } from "@/config/pricing";
-import { SPREADS, SPREAD_LIST, isSpreadId } from "@/data/spreads";
+import { isSpreadId } from "@/data/spreads";
 import { TOPIC_BY_ID, isTopicId } from "@/data/topics";
 import styles from "./home.module.css";
-
-/** «Сколько стоит?» — собирается из цен в src/config/pricing.ts. */
-function priceAnswer(): string {
-  const paid = SPREAD_LIST.filter((s) => s.id !== FREE_SPREAD || FREE_PER_DAY === 0)
-    .map((s) => `${s.title.toLowerCase()} (${s.cardsLabel}) — ${formatRub(PRICES[s.id])}`)
-    .join(", ");
-  const freeSpread = SPREADS[FREE_SPREAD];
-  const times = FREE_PER_DAY === 1 ? "раз в день" : `${FREE_PER_DAY} раза в день`;
-  const free =
-    FREE_PER_DAY > 0
-      ? `${freeSpread.title} (${freeSpread.cardsLabel}) — бесплатно, ${times}; сверх этого — ${formatRub(PRICES[FREE_SPREAD])}. `
-      : "";
-  return (
-    `${free}${paid.charAt(0).toUpperCase()}${paid.slice(1)}. ` +
-    "Перемешать колоду, вытянуть карты и прочитать их значения можно бесплатно: платите только за персональную трактовку и только после того, как карты лягут. " +
-    "Оплата — через СБП или банковской картой на странице платёжного сервиса, данные карты сайт не видит. " +
-    "Не пришла трактовка — деньги вернутся: её можно бесплатно повторить или отказаться от неё. При оплате картой сумма списывается сразу после успешной оплаты."
-  );
-}
 
 const FAQ = [
   {
     q: "Это гадание?",
     a: "Нет. Здесь Таро — инструмент саморефлексии: образы карт помогают взглянуть на ситуацию с новой стороны и заметить чувства и варианты, которые вы упускали. Будущее не предопределено, решения остаются за вами.",
+  },
+  {
+    q: "Сколько стоят расклады?",
+    a: "Сейчас все расклады на сайте бесплатны — «Подсказка», «Разбор ситуации» и «Глубокий разбор». Регистрация тоже не нужна.",
   },
   {
     q: "Как сформулировать вопрос?",
@@ -59,9 +40,6 @@ const FAQ = [
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const majors = CARDS.filter((c) => c.arcana === "major");
   const posts = getAllPosts().slice(0, 3);
-  const testAccess = hasTestAccess((await cookies()).get(TEST_ACCESS_COOKIE)?.value);
-  const payments = paymentsInfo(testAccess);
-  const faq = payments.enabled ? [...FAQ.slice(0, 1), { q: "Сколько это стоит?", a: priceAnswer() }, ...FAQ.slice(1)] : FAQ;
 
   // Ссылки из статей могут открыть расклад с готовой темой и раскладом: /?topic=relationships&spread=three.
   // Неизвестные значения молча игнорируются — страница работает как обычно.
@@ -80,7 +58,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       <ReadingTable
         deck={LITE_DECK}
-        payments={payments}
         initialTopicId={initialTopicId}
         initialSpreadId={initialSpreadId}
       />
@@ -153,7 +130,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <section className={styles.faq} aria-labelledby="faq-title">
           <h2 id="faq-title">Частые вопросы</h2>
-          {faq.map((item) => (
+          {FAQ.map((item) => (
             <details key={item.q}>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
@@ -185,8 +162,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               email: SELLER.email,
             },
             {
+              "@type": "WebApplication",
+              "@id": `${SITE.url}/#webapp`,
+              name: SITE.name,
+              url: SITE.url,
+              applicationCategory: "LifestyleApplication",
+              operatingSystem: "Any",
+              isAccessibleForFree: true,
+              description: SITE.description,
+              provider: { "@id": `${SITE.url}/#organization` },
+            },
+            {
               "@type": "FAQPage",
-              mainEntity: faq.map((item) => ({
+              mainEntity: FAQ.map((item) => ({
                 "@type": "Question",
                 name: item.q,
                 acceptedAnswer: { "@type": "Answer", text: item.a },

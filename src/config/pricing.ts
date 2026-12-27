@@ -3,6 +3,7 @@
 // Включить или выключить оплату — переменная PAYMENTS_MODE в .env.local (см. README, раздел «Оплата»).
 
 import type { SpreadId } from "@/data/spreads";
+export { FEATURED_SPREAD } from "@/data/spreads";
 
 /** Цена персональной трактовки в рублях. */
 export const PRICES: Record<SpreadId, number> = {
@@ -15,9 +16,6 @@ export const PRICES: Record<SpreadId, number> = {
 /** Бесплатный расклад: какой и сколько раз в день на одном устройстве. 0 — бесплатных раскладов нет. */
 export const FREE_SPREAD: SpreadId = "one";
 export const FREE_PER_DAY: number = 1;
-
-/** Расклад, который выбран сразу и помечен «Чаще выбирают». */
-export const FEATURED_SPREAD: SpreadId = "three";
 
 /** Что знает о режиме оплаты страница. */
 export interface PaymentsInfo {
