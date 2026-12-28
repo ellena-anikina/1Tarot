@@ -332,7 +332,16 @@ export function ReadingTable({
         aria-labelledby={phase === "ask" ? "ask-title" : "session-title"}
       >
         <div className={`page ${styles.tableInner}`}>
-          {phase === "ask" && children}
+          {phase === "ask" && (
+            <>
+              {children}
+              <p className={styles.freeNote}>
+                {embedded
+                  ? "Сейчас все расклады с трактовкой бесплатны. Регистрация не нужна."
+                  : "Сейчас расклады на 1, 3 и 10 карт с трактовкой бесплатны. Регистрация не нужна."}
+              </p>
+            </>
+          )}
 
           {phase !== "ask" && (
             <header className={styles.session}>

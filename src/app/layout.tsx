@@ -36,7 +36,7 @@ const verification: Metadata["verification"] = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} — онлайн-расклад с вдумчивой трактовкой`,
+    default: `Таро онлайн бесплатно с трактовкой — ${SITE.name}`,
     template: `%s — ${SITE.name}`,
   },
   description: SITE.description,

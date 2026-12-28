@@ -36,7 +36,10 @@ export async function SpreadLanding({ landing }: { landing: LandingData }) {
             <span aria-current="page">{landing.crumb ?? landing.title}</span>
           </nav>
           <h1>{landing.title}</h1>
-          <p className={styles.lead}>{landing.lead}</p>
+          <p className={styles.lead}>
+            {landing.lead}{" "}
+            {landing.sections.some((section) => section.id === "primer") && <a href="#primer">Посмотреть пример</a>}
+          </p>
         </header>
       </ReadingTable>
 

@@ -262,9 +262,12 @@
 }
 .freeNote {
   max-width: 62ch;
+  margin-bottom: 14px;
+  text-align: center;
   font-size: 0.9rem;
   line-height: 1.5;
   color: var(--accent-text);
+  text-wrap: balance;
 }
 
 /* ================= напоминание о неоконченном раскладе ================= */

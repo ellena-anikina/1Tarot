@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ReadingTable } from "@/components/reading/ReadingTable";
 import { JsonLd } from "@/components/JsonLd";
 import { CARDS, LITE_DECK } from "@/data/cards";
-import { LANDINGS } from "@/data/landings";
+import { INTERPRETATION_FAQ, LANDINGS } from "@/data/landings";
 import { getAllPosts, formatDate } from "@/lib/blog";
 import { SITE } from "@/config/site";
 import { SELLER } from "@/config/seller";
@@ -27,10 +27,7 @@ const FAQ = [
     q: "Перевёрнутая карта — это плохо?",
     a: "Нет. Перевёрнутая карта показывает, что её энергия ослаблена, заблокирована или обращена внутрь. Это подсказка, куда посмотреть внимательнее, а не дурной знак.",
   },
-  {
-    q: "Кто составляет трактовку?",
-    a: "Трактовку пишет искусственный интеллект, опираясь на классические значения колоды Райдера–Уэйта, позиции расклада и ваш вопрос. Если ИИ недоступен, вы увидите базовую трактовку по значениям карт.",
-  },
+  INTERPRETATION_FAQ,
   {
     q: "Где хранятся мои расклады?",
     a: "Дневник раскладов хранится только в вашем браузере, на этом устройстве. Чтобы составить трактовку, вопрос и карты отправляются на сервер сайта и сервису ИИ; они нигде не публикуются.",

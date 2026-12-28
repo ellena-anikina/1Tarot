@@ -44,6 +44,9 @@
   color: var(--text-muted);
   text-wrap: pretty;
 }
+.lead a {
+  display: inline-block;
+}
 
 /* ================= текст под столом ================= */
 

@@ -37,7 +37,8 @@ export function QuestionForm({
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
+    // При border-box в высоту поля входят и рамки, а в scrollHeight — нет.
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [question]);
 
   function chooseTopic(topic: Topic) {
@@ -132,7 +133,6 @@ export function QuestionForm({
       <p className={styles.spreadNote} aria-live="polite">
         {SPREADS[spreadId].summary}
       </p>
-      <p className={styles.freeNote}>Сейчас все расклады бесплатны — выбирайте по задаче.</p>
 
       <button type="submit" className={`btn btn-primary ${styles.cta}`}>
         Перемешать колоду
