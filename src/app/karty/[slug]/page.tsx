@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const card = cardBySlug(slug);
   if (!card) return {};
-  const title = `${card.name} — значение карты Таро в прямом и перевёрнутом положении`;
+  const title = `${card.name} — значение карты Таро`;
   const description = `${card.name}: ${card.keywords.join(", ")}. Значение в прямом и перевёрнутом положении, в любви, в работе и совет карты.`;
   return pageSeo({
     title,
