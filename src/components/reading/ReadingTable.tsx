@@ -1,7 +1,7 @@
 "use client";
 
 // Стол расклада: вопрос → перемешивание → выбор карт из веера → переворот → трактовка.
-// Все расклады сейчас бесплатны: после переворота карт трактовка запрашивается сразу, без оплаты.
+// Все расклады бесплатны. После переворота карт трактовка запрашивается сразу.
 
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -335,7 +335,7 @@ export function ReadingTable({
           {phase === "ask" && (
             <>
               {children}
-              <p className={styles.freeNote}>Сейчас все расклады бесплатны. Регистрация не нужна.</p>
+              <p className={styles.freeNote}>Все расклады бесплатны. Регистрация не нужна.</p>
             </>
           )}
 
