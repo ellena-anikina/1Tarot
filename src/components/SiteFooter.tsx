@@ -13,6 +13,23 @@ export function SiteFooter() {
             Таро здесь — зеркало для размышлений, а не предсказание судьбы. Карты помогают увидеть ситуацию яснее, а
             решения остаются за вами.
           </p>
+          <a className={styles.telegram} href={SITE.telegramChannel} target="_blank" rel="noopener noreferrer">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 10.5 22 3l-5 18-6.5-5-3 2.5V13L2 10.5Z" />
+              <path d="M7.5 13 17 7l-6.5 9" />
+            </svg>
+            Канал в Telegram
+            <span className="visually-hidden"> (откроется в новой вкладке)</span>
+          </a>
         </div>
         <nav className={styles.nav} aria-label="Разделы сайта">
           <Link href="/">Сделать расклад</Link>

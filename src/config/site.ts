@@ -13,6 +13,7 @@ export const SITE = {
    * Переменная NEXT_PUBLIC_SITE_URL его перекрывает (локально в .env.local — http://localhost:3000).
    */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://nezhnoetaro.ru").replace(/\/$/, ""),
+  telegramChannel: "https://t.me/nezhnoe_taro",
   locale: "ru_RU",
   /**
    * Дата последнего содержательного обновления главной и раздела карт (ГГГГ-ММ-ДД) — попадает в lastmod
