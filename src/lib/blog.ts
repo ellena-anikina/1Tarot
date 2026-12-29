@@ -17,11 +17,96 @@ export interface PostMeta {
   readingMinutes: number;
 }
 
+/** Кнопка под статьёй: по умолчанию ведёт на расклад о ситуации. */
+export interface PostCta {
+  text: string;
+  label: string;
+  href: string;
+}
+
+export interface PostFaq {
+  q: string;
+  a: string;
+}
+
 export interface Post extends PostMeta {
   html: string;
+  cta: PostCta;
+  /** пары «вопрос — ответ» из раздела «## Частые вопросы» — для JSON-LD FAQPage */
+  faq: PostFaq[];
 }
 
 const DIR = path.join(process.cwd(), "content", "blog");
+
+const DEFAULT_CTA: PostCta = {
+  text: "Попробуйте сами: задайте открытый вопрос и посмотрите, что подскажут карты. Сейчас все расклады бесплатны.",
+  label: "Сделать расклад",
+  href: "/rasklad-na-situaciyu",
+};
+
+function textField(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
+
+function parseCta(data: Record<string, unknown>): PostCta {
+  const raw = data.cta;
+  const cta = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const href = textField(cta.href, DEFAULT_CTA.href);
+  return {
+    text: textField(cta.text, DEFAULT_CTA.text),
+    label: textField(cta.label, DEFAULT_CTA.label),
+    href: /^(\/|https?:\/\/)/.test(href) ? href : DEFAULT_CTA.href,
+  };
+}
+
+function plainText(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Достаёт пары «вопрос — ответ» из раздела «## Частые вопросы» (вопросы — подзаголовки ###). */
+function extractFaq(content: string): PostFaq[] {
+  const out: PostFaq[] = [];
+  let inFaq = false;
+  let current: { q: string; answer: string[] } | null = null;
+
+  const push = () => {
+    if (!current) return;
+    const a = plainText(current.answer.join(" "));
+    if (current.q && a) out.push({ q: current.q, a });
+    current = null;
+  };
+
+  for (const line of content.split(/\r?\n/)) {
+    const h2 = line.match(/^##\s+(.+?)\s*$/);
+    if (h2) {
+      if (inFaq) {
+        push();
+        break;
+      }
+      const title = h2[1].toLowerCase().replace(/ё/g, "е");
+      if (title === "частые вопросы" || title === "вопросы и ответы") inFaq = true;
+      continue;
+    }
+    if (!inFaq) continue;
+    if (/^---\s*$/.test(line)) {
+      push();
+      break;
+    }
+    const h3 = line.match(/^###\s+(.+?)\s*$/);
+    if (h3) {
+      push();
+      current = { q: plainText(h3[1]), answer: [] };
+      continue;
+    }
+    if (current && line.trim()) current.answer.push(line.trim());
+  }
+  push();
+  return out;
+}
 
 function load(file: string): Post {
   const slug = file.replace(/\.md$/, "");
@@ -37,6 +122,8 @@ function load(file: string): Post {
     keywords: Array.isArray(data.keywords) ? data.keywords.map(String) : [],
     readingMinutes: Math.max(1, Math.round(words / 170)),
     html: marked.parse(content, { async: false }) as string,
+    cta: parseCta(data as Record<string, unknown>),
+    faq: extractFaq(content),
   };
 }
 
@@ -50,7 +137,7 @@ function all(): Post[] {
 }
 
 export function getAllPosts(): PostMeta[] {
-  return all().map(({ html: _html, ...meta }) => meta);
+  return all().map(({ html: _html, cta: _cta, faq: _faq, ...meta }) => meta);
 }
 
 export function getPost(slug: string): Post | null {

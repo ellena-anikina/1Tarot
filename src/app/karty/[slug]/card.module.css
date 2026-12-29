@@ -71,6 +71,12 @@
   margin-top: 12px;
 }
 
+.guide {
+  margin-top: 22px;
+  max-width: 68ch;
+  color: var(--text-muted);
+}
+
 .cta {
   margin-top: 44px;
   padding: 26px 0 0;

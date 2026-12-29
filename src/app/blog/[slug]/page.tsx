@@ -48,16 +48,22 @@ export default async function PostPage({ params }: Params) {
       <header className={styles.postHead}>
         <h1>{post.title}</h1>
         <p className={styles.meta}>
-          <time dateTime={post.date}>{formatDate(post.date)}</time>, {post.readingMinutes} мин чтения
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+          {post.updated && post.updated !== post.date && (
+            <>
+              , обновлено <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+            </>
+          )}
+          , {post.readingMinutes} мин чтения
         </p>
       </header>
 
       <div className={`prose ${styles.body}`} dangerouslySetInnerHTML={{ __html: post.html }} />
 
       <aside className={styles.cta}>
-        <p>Попробуйте сами: задайте открытый вопрос и посмотрите, что подскажут карты.</p>
-        <Link href="/rasklad-na-situaciyu" className="btn btn-primary">
-          Сделать расклад
+        <p>{post.cta.text}</p>
+        <Link href={post.cta.href} className="btn btn-primary">
+          {post.cta.label}
         </Link>
       </aside>
 
@@ -97,6 +103,18 @@ export default async function PostPage({ params }: Params) {
                 { "@type": "ListItem", position: 2, name: post.title, item: url },
               ],
             },
+            ...(post.faq.length > 0
+              ? [
+                  {
+                    "@type": "FAQPage",
+                    mainEntity: post.faq.map((item) => ({
+                      "@type": "Question",
+                      name: item.q,
+                      acceptedAnswer: { "@type": "Answer", text: item.a },
+                    })),
+                  },
+                ]
+              : []),
           ],
         }}
       />

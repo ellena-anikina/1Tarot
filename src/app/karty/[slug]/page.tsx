@@ -11,6 +11,13 @@ import styles from "./card.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
 
+/** Карты, для которых есть отдельная статья о перевёрнутом положении. */
+const CARD_GUIDES: Record<string, { href: string; label: string }> = {
+  shut: { href: "/blog/perevernutye-karty-taro", label: "Перевёрнутые карты Таро: значение и как их читать" },
+  sila: { href: "/blog/perevernutye-karty-taro", label: "Перевёрнутые карты Таро: значение и как их читать" },
+  "pazh-kubkov": { href: "/blog/perevernutye-karty-taro", label: "Перевёрнутые карты Таро: значение и как их читать" },
+};
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -43,6 +50,7 @@ export default async function CardPage({ params }: Params) {
   const group = card.suit
     ? `Младший аркан, масть ${SUITS[card.suit].name}, стихия ${SUITS[card.suit].element}`
     : `Старший аркан ${card.numeral}`;
+  const guide = CARD_GUIDES[card.slug];
   const url = `${SITE.url}/karty/${card.slug}`;
   const thematic =
     card.suit === "cups"
@@ -96,6 +104,13 @@ export default async function CardPage({ params }: Params) {
             <h2>Вопрос для размышления</h2>
             <p>{card.question}</p>
           </div>
+
+          {guide && (
+            <p className={styles.guide}>
+              Прямое и перевёрнутое положение этой карты и ещё двух разобраны в статье{" "}
+              <Link href={guide.href}>{guide.label}</Link>.
+            </p>
+          )}
 
           <div className={styles.cta}>
             <p>Как эта карта говорит о вашей ситуации? Задайте вопрос и вытяните свои карты.</p>

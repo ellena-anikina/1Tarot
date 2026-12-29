@@ -317,11 +317,21 @@ export const LANDINGS: LandingData[] = [
     reflection: "Какой один шаг в этой ситуации зависит только от вас?",
     links: [
       {
-        title: "Статья",
+        title: "Статьи",
         items: [
           {
             href: "/blog/rasklad-na-tri-karty",
             label: "Расклад на три карты: ситуация, препятствие, совет",
+            note: "статья",
+          },
+          {
+            href: "/blog/perevernutye-karty-taro",
+            label: "Перевёрнутые карты Таро: значение и как их читать",
+            note: "статья",
+          },
+          {
+            href: "/blog/sochetaniya-kart-taro",
+            label: "Как читать сочетания карт Таро: 3 наглядных примера",
             note: "статья",
           },
         ],
@@ -443,6 +453,11 @@ export const LANDINGS: LandingData[] = [
           {
             href: "/blog/kak-zadat-vopros-kartam-taro",
             label: "Как задать вопрос картам Таро",
+            note: "статья",
+          },
+          {
+            href: "/blog/voprosy-taro-posle-ssory",
+            label: "Какие вопросы задать Таро после ссоры",
             note: "статья",
           },
           {
@@ -828,6 +843,16 @@ export const LANDINGS: LandingData[] = [
     ],
     reflection: "Что из того, что показала карта, вы замечаете в своей жизни уже сейчас?",
     links: [
+      {
+        title: "Статья",
+        items: [
+          {
+            href: "/blog/dnevnik-karty-dnya",
+            label: "Как вести дневник карты дня: шаблон и пример",
+            note: "статья",
+          },
+        ],
+      },
       {
         title: "Значения карт",
         items: [
