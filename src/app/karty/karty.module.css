@@ -21,24 +21,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  row-gap: 2px;
+  column-gap: 18px;
 }
 .spreadsLabel {
-  margin-right: 5px;
-}
-.spreadItem {
-  white-space: nowrap;
+  flex-basis: 100%;
 }
 .spreads a {
+  padding-block: 5px;
   color: var(--accent-text);
   text-decoration-color: var(--line-strong);
 }
 .spreads a:hover {
   text-decoration-color: var(--accent);
-}
-.sep {
-  margin: 0 7px;
-  color: var(--text-muted);
 }
 
 .jump {

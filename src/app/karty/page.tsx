@@ -61,16 +61,11 @@ export default function CardsIndexPage() {
           в любви и в работе, какой совет даёт и над каким вопросом предлагает подумать.
         </p>
         <p className={styles.spreads}>
-          <span className={styles.spreadsLabel}>Сделать расклад:</span>
-          {SPREAD_LINKS.map((item, i) => (
-            <span key={item.href} className={styles.spreadItem}>
-              {i > 0 && (
-                <span className={styles.sep} aria-hidden="true">
-                  ·
-                </span>
-              )}
-              <Link href={item.href}>{item.label}</Link>
-            </span>
+          <span className={styles.spreadsLabel}>Сделать бесплатный расклад</span>
+          {SPREAD_LINKS.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
           ))}
         </p>
         <nav className={styles.jump} aria-label="Разделы колоды">

@@ -18,6 +18,46 @@ const CARD_GUIDES: Record<string, { href: string; label: string }> = {
   "pazh-kubkov": { href: "/blog/perevernutye-karty-taro", label: "Перевёрнутые карты Таро: значение и как их читать" },
 };
 
+const SITUATION_PATH = "/rasklad-na-situaciyu";
+
+const READINGS = {
+  day: { section: "upright", href: "/karta-dnya", label: "бесплатном раскладе «Карта дня»" },
+  relationships: { section: "love", href: "/rasklad-na-otnosheniya", label: "бесплатном раскладе на отношения" },
+  work: { section: "work", href: "/rasklad-na-rabotu", label: "бесплатном раскладе на работу и деньги" },
+  situation: { section: "upright", href: SITUATION_PATH, label: "бесплатном раскладе на ситуацию" },
+} as const;
+
+const EXAMPLES: Record<string, { reading: keyof typeof READINGS; text: string }> = {
+  shut: {
+    reading: "day",
+    text: "Если вы давно думаете о смене профессии, начните с вопроса «Как я могу попробовать себя в новом деле уже сегодня?»",
+  },
+  sila: {
+    reading: "day",
+    text: "На обидное сообщение так и тянет ответить колкостью. Возьмите паузу и обдумайте вопрос «Как мне спокойно сказать о том, что меня задело?»",
+  },
+  "pazh-kubkov": {
+    reading: "relationships",
+    text: "Сообщение «Я скучаю» уже набрано, но отправить его неловко. Для расклада подойдёт вопрос «Как мне рассказать о своих чувствах, не требуя немедленного ответа?»",
+  },
+  "chetverka-zhezlov": {
+    reading: "relationships",
+    text: "Вы собираетесь съехаться и уже выбираете мебель. Вопрос «О чём нам договориться до переезда, чтобы обоим было уютно дома?» поможет обсудить и повседневные привычки.",
+  },
+  "dvoyka-pentakley": {
+    reading: "work",
+    text: "В календаре две срочные задачи на одно утро. Разобраться с приоритетами поможет вопрос «Что мне важно сделать в первую очередь, а какой срок можно пересмотреть?»",
+  },
+  "devyatka-zhezlov": {
+    reading: "work",
+    text: "Отчёт почти готов, но от усталости вы читаете одну строку по три раза. Для расклада подойдёт вопрос «Какую часть проверки я могу доверить коллеге?»",
+  },
+  "devyatka-mechey": {
+    reading: "situation",
+    text: "Руководитель написал «Завтра поговорим», а вы уже мысленно ищете новую работу. Вернуться к фактам поможет вопрос «Что я точно знаю о предстоящем разговоре, а что додумываю?»",
+  },
+};
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -51,12 +91,23 @@ export default async function CardPage({ params }: Params) {
     ? `Младший аркан, масть ${SUITS[card.suit].name}, стихия ${SUITS[card.suit].element}`
     : `Старший аркан ${card.numeral}`;
   const guide = CARD_GUIDES[card.slug];
+  const example = EXAMPLES[card.slug];
+  const reading = example && READINGS[example.reading];
+  const exampleText = reading && (
+    <>
+      <p>{example.text}</p>
+      <p>
+        В <Link href={reading.href}>{reading.label}</Link> вы сможете задать свой вопрос и вытянуть{" "}
+        {example.reading === "day" ? "новую карту" : "три новые карты"}.
+      </p>
+    </>
+  );
   const url = `${SITE.url}/karty/${card.slug}`;
   const thematic =
     card.suit === "cups"
-      ? { href: "/rasklad-na-otnosheniya", label: "Расклад на отношения" }
+      ? { href: READINGS.relationships.href, label: "Расклад на отношения" }
       : card.suit === "pentacles"
-        ? { href: "/rasklad-na-rabotu", label: "Расклад на работу и деньги" }
+        ? { href: READINGS.work.href, label: "Расклад на работу и деньги" }
         : card.arcana === "major"
           ? { href: "/?topic=decision&spread=three", label: "Разобрать свой выбор" }
           : null;
@@ -93,12 +144,15 @@ export default async function CardPage({ params }: Params) {
           <div className={`prose ${styles.prose}`}>
             <h2>Значение в прямом положении</h2>
             <p>{card.upright}</p>
+            {reading?.section === "upright" && exampleText}
             <h2>Значение в перевёрнутом положении</h2>
             <p>{card.reversed}</p>
             <h2>В любви и отношениях</h2>
             <p>{card.love}</p>
+            {reading?.section === "love" && exampleText}
             <h2>В работе и финансах</h2>
             <p>{card.work}</p>
+            {reading?.section === "work" && exampleText}
             <h2>Совет карты</h2>
             <blockquote>{card.advice}</blockquote>
             <h2>Вопрос для размышления</h2>
@@ -112,19 +166,21 @@ export default async function CardPage({ params }: Params) {
             </p>
           )}
 
-          <div className={styles.cta}>
-            <p>Как эта карта говорит о вашей ситуации? Задайте вопрос и вытяните свои карты.</p>
-            <div className={styles.ctaActions}>
-              <Link href="/rasklad-na-situaciyu" className="btn btn-primary">
-                Разобрать ситуацию на 3 картах
-              </Link>
-              {thematic && (
-                <Link href={thematic.href} className={styles.ctaMore}>
-                  {thematic.label}
+          {reading?.href !== SITUATION_PATH && (
+            <div className={styles.cta}>
+              <p>Как эта карта говорит о вашей ситуации? Задайте вопрос и вытяните свои карты.</p>
+              <div className={styles.ctaActions}>
+                <Link href={SITUATION_PATH} className="btn btn-primary">
+                  Разобрать ситуацию на 3 картах
                 </Link>
-              )}
+                {thematic && thematic.href !== reading?.href && (
+                  <Link href={thematic.href} className={styles.ctaMore}>
+                    {thematic.label}
+                  </Link>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
