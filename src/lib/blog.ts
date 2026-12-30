@@ -39,7 +39,7 @@ export interface Post extends PostMeta {
 const DIR = path.join(process.cwd(), "content", "blog");
 
 const DEFAULT_CTA: PostCta = {
-  text: "Попробуйте сами: задайте открытый вопрос и посмотрите, что подскажут карты. Сейчас все расклады бесплатны.",
+  text: "Задайте свой вопрос, вытяните три карты и прочитайте трактовку.",
   label: "Сделать расклад",
   href: "/rasklad-na-situaciyu",
 };

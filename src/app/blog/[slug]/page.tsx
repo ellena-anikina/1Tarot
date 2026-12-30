@@ -62,6 +62,7 @@ export default async function PostPage({ params }: Params) {
 
       <aside className={styles.cta}>
         <p>{post.cta.text}</p>
+        <p>Все расклады бесплатны. Регистрация не нужна.</p>
         <Link href={post.cta.href} className="btn btn-primary">
           {post.cta.label}
         </Link>
