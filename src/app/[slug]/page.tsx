@@ -8,6 +8,7 @@ import { getLanding } from "@/data/landings";
 import { landingMetadata } from "@/lib/landing-seo";
 
 type Params = { params: Promise<{ slug: string }> };
+type LandingPageProps = Params & { searchParams: Promise<{ preset?: string | string[] }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
@@ -16,9 +17,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return landingMetadata(landing);
 }
 
-export default async function LandingPage({ params }: Params) {
+export default async function LandingPage({ params, searchParams }: LandingPageProps) {
   const { slug } = await params;
   const landing = getLanding(slug);
   if (!landing) notFound();
-  return <SpreadLanding landing={landing} />;
+
+  const { preset } = await searchParams;
+  const selected = landing.questionPresets?.find(({ id }) => id === preset);
+  return (
+    <SpreadLanding
+      key={selected?.id}
+      landing={selected ? { ...landing, question: selected.question } : landing}
+    />
+  );
 }

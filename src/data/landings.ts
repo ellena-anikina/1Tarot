@@ -61,6 +61,8 @@ export interface LandingData {
   topicId?: TopicId | null;
   spreadId?: SpreadId;
   question?: string;
+  /** Готовые вопросы из публикаций. В ссылку попадает только идентификатор. */
+  questionPresets?: { id: string; question: string }[];
   sections: LandingSection[];
   faq?: LandingFaqItem[];
   faqTitle?: string;
@@ -100,6 +102,9 @@ export const LANDINGS: LandingData[] = [
     lead: "Вытяните три карты, чтобы подвести итоги года. Что хочется оставить в прошлом, а что взять с собой в 2027 год?",
     spreadId: "three",
     question: "Что мне важно взять с собой в 2027 год?",
+    questionPresets: [
+      { id: "let-go", question: "Что мне пора перестать от себя требовать?" },
+    ],
     sections: [
       {
         id: "zachem",

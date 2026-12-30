@@ -50,4 +50,6 @@
 
 Если хотите выбрать свою карту дня, вытяните одну на сайте. Прежде чем читать трактовку, заметьте, какая деталь на рисунке первой привлекла ваше внимание.
 
-[Вытянуть свою карту дня](https://nezhnoetaro.ru/karta-dnya?utm_source=telegram&utm_medium=social&utm_campaign=card_of_the_day&utm_content=temperance)
+[Вытянуть свою карту дня бесплатно](https://nezhnoetaro.ru/karta-dnya?utm_source=telegram&utm_medium=social&utm_campaign=card_of_the_day&utm_content=temperance)
+
+30 декабря в подпись ссылки добавлено «бесплатно». Адрес и метки сохранены.
