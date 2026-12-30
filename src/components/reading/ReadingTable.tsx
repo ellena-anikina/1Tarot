@@ -441,6 +441,13 @@ export function ReadingTable({
 
           {phase === "read" && (
             <div ref={readingRef} className={styles.readingWrap}>
+              {(status === "streaming" || text) && (
+                <p className={styles.beforeReading}>
+                  Прежде чем читать трактовку, прислушайтесь к себе.{" "}
+                  <em>Какой ответ первым пришёл вам в голову?</em>{" "}
+                  Если толкование карт расходится с тем, что вы чувствуете, доверяйте себе.
+                </p>
+              )}
               <Interpretation
                 text={text}
                 status={status}

@@ -719,13 +719,26 @@
 
 .readingWrap {
   width: 100%;
+  max-width: 700px;
+  margin-top: clamp(36px, 5vw, 56px);
   scroll-margin-top: 80px;
 }
 
-.reading {
-  width: 100%;
-  max-width: 700px;
-  margin: clamp(36px, 5vw, 56px) auto 0;
+.beforeReading {
+  max-width: 32em;
+  margin: 0 auto 12px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+.beforeReading em {
+  display: block;
+  margin-block: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+  line-height: 1.25;
+  color: var(--text);
 }
 
 .readingMeta,
@@ -751,7 +764,7 @@
   line-height: 1.5;
 }
 
-/* ожидание трактовки: знак на орбите и сменяющиеся фразы */
+/* ожидание трактовки */
 .waiting {
   display: grid;
   justify-items: center;
@@ -767,18 +780,9 @@
 }
 .waitingPhrase {
   max-width: 30em;
-  /* две строки — чтобы текст ниже не прыгал, когда фраза короче */
-  min-height: 3em;
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--text-muted);
-  animation: phraseIn 0.7s ease both;
-}
-@keyframes phraseIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
 }
 .loader {
   width: 68px;
