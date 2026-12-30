@@ -27,6 +27,15 @@ const READINGS = {
   situation: { section: "upright", href: SITUATION_PATH, label: "бесплатном раскладе на ситуацию" },
 } as const;
 
+const DAY_MEANINGS: Record<string, { upright: string; reversed: string }> = {
+  "koroleva-zhezlov": {
+    upright:
+      "Королева Жезлов советует проявить инициативу. Вы с подругой уже месяц собираетесь встретиться? Попробуйте сегодня заменить привычное «Надо бы увидеться» на «Как насчёт завтрака в субботу?»",
+    reversed:
+      "карта напоминает, как легко принять паузу за отказ. Подруга прочитала сообщение и пока молчит. Что вы знаете наверняка, а что уже успели додумать?",
+  },
+};
+
 const EXAMPLES: Record<string, { reading: keyof typeof READINGS; text: string }> = {
   shut: {
     reading: "day",
@@ -91,6 +100,7 @@ export default async function CardPage({ params }: Params) {
     ? `Младший аркан, масть ${SUITS[card.suit].name}, стихия ${SUITS[card.suit].element}`
     : `Старший аркан ${card.numeral}`;
   const guide = CARD_GUIDES[card.slug];
+  const dayMeaning = DAY_MEANINGS[card.slug];
   const example = EXAMPLES[card.slug];
   const reading = example && READINGS[example.reading];
   const exampleText = reading && (
@@ -147,6 +157,20 @@ export default async function CardPage({ params }: Params) {
             {reading?.section === "upright" && exampleText}
             <h2>Значение в перевёрнутом положении</h2>
             <p>{card.reversed}</p>
+            {dayMeaning && (
+              <>
+                <h2 id="karta-dnya">{card.name} как карта дня</h2>
+                <p>
+                  <strong>В прямом положении</strong> {dayMeaning.upright}
+                </p>
+                <p>
+                  <strong>В перевёрнутом положении</strong> {dayMeaning.reversed}
+                </p>
+                <p>
+                  <Link href={READINGS.day.href}>Вытянуть новую карту дня бесплатно</Link>
+                </p>
+              </>
+            )}
             <h2>В любви и отношениях</h2>
             <p>{card.love}</p>
             {reading?.section === "love" && exampleText}
