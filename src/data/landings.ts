@@ -78,6 +78,11 @@ export function landingSpreadId(landing: Pick<LandingData, "spreadId" | "topicId
   return landing.spreadId ?? (landing.topicId ? TOPIC_BY_ID[landing.topicId].spread : undefined) ?? FEATURED_SPREAD;
 }
 
+export const PRACTICE_PRESET = {
+  id: "practice",
+  question: "Где я могу применить то, что уже умею?",
+};
+
 /**
  * Реестр готовых лендингов. Страницы добавляются сюда по одной (P1-06…P1-11);
  * отсюда же берут адреса маршрут /[slug] и sitemap.xml.
@@ -514,6 +519,7 @@ export const LANDINGS: LandingData[] = [
     lead: "Выберите один вопрос о работе или деньгах. Три карты помогут понять, что вас сдерживает и на что можно опереться, принимая решение.",
     topicId: "work",
     spreadId: "three",
+    questionPresets: [PRACTICE_PRESET],
     sections: [
       {
         id: "o-chem-rasklad",

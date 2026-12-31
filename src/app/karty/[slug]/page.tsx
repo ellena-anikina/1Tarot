@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CARDS, cardBySlug } from "@/data/cards";
+import { PRACTICE_PRESET } from "@/data/landings";
 import { SUITS, cardImage } from "@/data/types";
 import { StaticCard } from "@/components/TarotCard";
 import { JsonLd } from "@/components/JsonLd";
@@ -36,7 +37,13 @@ const DAY_MEANINGS: Record<string, { upright: string; reversed: string }> = {
   },
 };
 
-const EXAMPLES: Record<string, { reading: keyof typeof READINGS; text: string }> = {
+type CardExample = {
+  reading: keyof typeof READINGS;
+  text: string;
+  comparison?: { upright: string; reversed: string; preset: { id: string; question: string } };
+};
+
+const EXAMPLES: Record<string, CardExample> = {
   shut: {
     reading: "day",
     text: "Если вы давно думаете о смене профессии, начните с вопроса «Как я могу попробовать себя в новом деле уже сегодня?»",
@@ -56,6 +63,15 @@ const EXAMPLES: Record<string, { reading: keyof typeof READINGS; text: string }>
   "dvoyka-pentakley": {
     reading: "work",
     text: "В календаре две срочные задачи на одно утро. Разобраться с приоритетами поможет вопрос «Что мне важно сделать в первую очередь, а какой срок можно пересмотреть?»",
+  },
+  "pazh-pentakley": {
+    reading: "work",
+    text: "Вы учитесь фотографировать. В кофейне у дома вас просят снять десерты для меню.",
+    comparison: {
+      upright: "Вы предлагаете для пробы снять один эклер. Глазурь бликует. Вы чуть поворачиваете тарелку и делаете ещё один кадр.",
+      reversed: "Вы откладываете ответ и выбираете уже четвёртый курс по фотографии. Камера пока лежит в шкафу.",
+      preset: PRACTICE_PRESET,
+    },
   },
   "devyatka-zhezlov": {
     reading: "work",
@@ -102,14 +118,30 @@ export default async function CardPage({ params }: Params) {
   const guide = CARD_GUIDES[card.slug];
   const dayMeaning = DAY_MEANINGS[card.slug];
   const example = EXAMPLES[card.slug];
+  const comparison = example?.comparison;
   const reading = example && READINGS[example.reading];
   const exampleText = reading && (
     <>
       <p>{example.text}</p>
-      <p>
-        В <Link href={reading.href}>{reading.label}</Link> вы сможете задать свой вопрос и вытянуть{" "}
-        {example.reading === "day" ? "новую карту" : "три новые карты"}.
-      </p>
+      {comparison ? (
+        <>
+          <p>
+            <strong>Прямое положение.</strong> {comparison.upright}
+          </p>
+          <p>
+            <strong>Перевёрнутое положение.</strong> {comparison.reversed}
+          </p>
+          <blockquote>{comparison.preset.question}</blockquote>
+          <p>
+            <Link href={`${reading.href}?preset=${comparison.preset.id}`}>Вытянуть три карты бесплатно</Link>
+          </p>
+        </>
+      ) : (
+        <p>
+          В <Link href={reading.href}>{reading.label}</Link> вы сможете задать свой вопрос и вытянуть{" "}
+          {example.reading === "day" ? "новую карту" : "три новые карты"}.
+        </p>
+      )}
     </>
   );
   const url = `${SITE.url}/karty/${card.slug}`;
@@ -174,7 +206,7 @@ export default async function CardPage({ params }: Params) {
             <h2>В любви и отношениях</h2>
             <p>{card.love}</p>
             {reading?.section === "love" && exampleText}
-            <h2>В работе и финансах</h2>
+            <h2 id={comparison ? "v-rabote" : undefined}>В работе и финансах</h2>
             <p>{card.work}</p>
             {reading?.section === "work" && exampleText}
             <h2>Совет карты</h2>
