@@ -83,6 +83,11 @@ export const PRACTICE_PRESET = {
   question: "Где я могу применить то, что уже умею?",
 };
 
+export const PROGRESS_PRESET = {
+  id: "progress",
+  question: "Я действительно двигаюсь к своей цели или просто хожу по кругу?",
+};
+
 /**
  * Реестр готовых лендингов. Страницы добавляются сюда по одной (P1-06…P1-11);
  * отсюда же берут адреса маршрут /[slug] и sitemap.xml.
@@ -241,6 +246,7 @@ export const LANDINGS: LandingData[] = [
     lead: "Задайте свой вопрос. Три карты помогут разобраться, что происходит, что мешает и что поможет сделать следующий шаг.",
     spreadId: "three",
     question: "Что мне важно понять о ситуации, в которой я сейчас?",
+    questionPresets: [PROGRESS_PRESET],
     sections: [
       {
         id: "chto-pokazyvaet",

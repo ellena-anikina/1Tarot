@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CARDS, cardBySlug } from "@/data/cards";
-import { PRACTICE_PRESET } from "@/data/landings";
+import { PRACTICE_PRESET, PROGRESS_PRESET } from "@/data/landings";
 import { SUITS, cardImage } from "@/data/types";
 import { StaticCard } from "@/components/TarotCard";
 import { JsonLd } from "@/components/JsonLd";
@@ -40,7 +40,12 @@ const DAY_MEANINGS: Record<string, { upright: string; reversed: string }> = {
 type CardExample = {
   reading: keyof typeof READINGS;
   text: string;
-  comparison?: { upright: string; reversed: string; preset: { id: string; question: string } };
+  comparison?: {
+    heading?: { id: string; title: string };
+    upright: string;
+    reversed: string;
+    preset: { id: string; question: string };
+  };
 };
 
 const EXAMPLES: Record<string, CardExample> = {
@@ -71,6 +76,16 @@ const EXAMPLES: Record<string, CardExample> = {
       upright: "Вы предлагаете для пробы снять один эклер. Глазурь бликует. Вы чуть поворачиваете тарелку и делаете ещё один кадр.",
       reversed: "Вы откладываете ответ и выбираете уже четвёртый курс по фотографии. Камера пока лежит в шкафу.",
       preset: PRACTICE_PRESET,
+    },
+  },
+  "rytsar-pentakley": {
+    reading: "situation",
+    text: "Вы решили переехать ещё полгода назад, но пока живёте в той же квартире. Что изменилось за это время?",
+    comparison: {
+      heading: { id: "progress", title: "Как отличить медленный прогресс от застоя?" },
+      upright: "Месяц назад накоплений хватало только на залог. Теперь хватает и на первый месяц аренды. В субботу вы идёте смотреть квартиру.",
+      reversed: "Нужная сумма уже на счёте. Вы в пятый раз пересчитываете расходы на переезд. А хозяйке квартиры с той самой солнечной кухней так и не позвонили.",
+      preset: PROGRESS_PRESET,
     },
   },
   "devyatka-zhezlov": {
@@ -120,6 +135,7 @@ export default async function CardPage({ params }: Params) {
   const example = EXAMPLES[card.slug];
   const comparison = example?.comparison;
   const reading = example && READINGS[example.reading];
+  const inlineSection = comparison?.heading ? undefined : reading?.section;
   const exampleText = reading && (
     <>
       <p>{example.text}</p>
@@ -186,9 +202,15 @@ export default async function CardPage({ params }: Params) {
           <div className={`prose ${styles.prose}`}>
             <h2>Значение в прямом положении</h2>
             <p>{card.upright}</p>
-            {reading?.section === "upright" && exampleText}
+            {inlineSection === "upright" && exampleText}
             <h2>Значение в перевёрнутом положении</h2>
             <p>{card.reversed}</p>
+            {comparison?.heading && (
+              <>
+                <h2 id={comparison.heading.id}>{comparison.heading.title}</h2>
+                {exampleText}
+              </>
+            )}
             {dayMeaning && (
               <>
                 <h2 id="karta-dnya">{card.name} как карта дня</h2>
@@ -205,10 +227,15 @@ export default async function CardPage({ params }: Params) {
             )}
             <h2>В любви и отношениях</h2>
             <p>{card.love}</p>
-            {reading?.section === "love" && exampleText}
-            <h2 id={comparison ? "v-rabote" : undefined}>В работе и финансах</h2>
+            {inlineSection === "love" && exampleText}
+            <h2 id={comparison && inlineSection === "work" ? "v-rabote" : undefined}>В работе и финансах</h2>
             <p>{card.work}</p>
-            {reading?.section === "work" && exampleText}
+            {inlineSection === "work" && exampleText}
+            {reading?.href === SITUATION_PATH && thematic?.href === READINGS.work.href && (
+              <p>
+                <Link href={thematic.href}>{thematic.label}</Link>
+              </p>
+            )}
             <h2>Совет карты</h2>
             <blockquote>{card.advice}</blockquote>
             <h2>Вопрос для размышления</h2>
