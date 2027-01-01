@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вопросы к себе · Пины для четырёх досок · Нежное Таро</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #1b1c2e; background: #f9f8f5; font: 16px/1.4 system-ui, sans-serif }
+  main { --size: 176px; margin: auto; padding: 26px 20px; max-width: calc(4 * var(--size) + 100px) }
+  main:has(#large:checked) { --size: 390px }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+  h1 { font: 400 32px/1.1 Georgia, serif; margin: 0 }
+  .brand { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 6px; color: #745328 }
+  .controls { background: #eae8e3; padding: 4px; border-radius: 22px; display: flex; font-size: 14px }
+  label { cursor: pointer; padding: 8px 15px; border-radius: 20px; position: relative }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px }
+  label:has(:checked) { background: #1b1c2e; color: white }
+  label:has(:focus-visible), a:focus-visible { outline: 3px solid #b56b00; outline-offset: 2px }
+  section { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 20px; margin-top: 22px }
+  @media(max-width: 1260px) {
+    main:has(#large:checked) { max-width: 840px }
+    main:has(#large:checked) section { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  }
+  a { max-width: var(--size); color: inherit; text-decoration: none; display: block; margin: auto }
+  a:hover { text-decoration: underline }
+  img { display: block; width: 100%; height: auto; border-radius: 14px; margin-bottom: 10px }
+  span { color: #705533; margin-right: .45em; font-size: 13px; font-variant-numeric: tabular-nums }
+  .help { color: #575663; font-size: 14px; margin: 22px 0 0 }
+  .current { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: calc(2 * var(--size) + 20px); margin-inline: auto }
+  .current a { text-align: center }
+  .current img { margin-inline: auto }
+  .series a { font: 400 21px/1.2 Georgia, serif; text-align: center }
+  details { margin-top: 24px; border-top: 1px solid #dbd8cf; padding-top: 14px }
+  summary { cursor: pointer; color: #575663 }
+  @media(max-width: 760px) {
+    main { padding: 20px 12px }
+    section { gap: 16px 10px }
+    main:has(#small:checked) section { grid-template-columns: repeat(2, minmax(0,1fr)) }
+    main:has(#large:checked) section { grid-template-columns: minmax(0,1fr) }
+    main:has(#small:checked) a { font-size: 13px }
+    span { font-size: 11px }
+  }
+</style>
+<main>
+  <header>
+    <div>
+      <p class="brand">Нежное Таро · Pinterest и Telegram</p>
+      <h1>Вопросы к себе</h1>
+    </div>
+    <div class="controls" role="radiogroup" aria-label="Размер пинов">
+      <label><input type="radio" name="size" id="small" checked>В ленте</label>
+      <label><input type="radio" name="size" id="large">Крупнее</label>
+    </div>
+  </header>
+  <section class="series" aria-label="Пины для четырёх досок">
+    <a href="../../social/relationships/tea.png"><img src="../../social/relationships/tea.png" width="1024" height="1536" alt="Что мне хочется услышать вместо «Не переживай»? Девушке пододвигают чашку чая в горошек. Кот тоже решил помочь и положил лапу ей на рукав. Внизу «Спроси у карт Таро. Бесплатно на nezhnoetaro.ru».">Отношения</a>
+    <a href="../../social/money/sneakers.png"><img src="../../social/money/sneakers.png" width="1024" height="1536" alt="Почему мне жалко денег на себя? Девушка прижимает к себе подарок с большим синим бантом и засматривается на красный кед в витрине. Внизу «Спроси у карт Таро. Бесплатно на nezhnoetaro.ru».">Деньги</a>
+    <a href="../../social/self-discovery/lemon.png"><img src="../../social/self-discovery/lemon.png" width="1024" height="1536" alt="Что я бросила, потому что не сразу получилось? Девушка с синей краской на щеке сравнивает настоящий лимон со своим акварельным. С нарисованного капает жёлтая краска. Внизу «Спроси у карт Таро. Бесплатно на nezhnoetaro.ru».">Самопознание</a>
+    <a href="../../social/work-or-vacation/ask-tarot.png"><img src="../../social/work-or-vacation/ask-tarot.png" width="1024" height="1536" alt="Я хочу сменить работу или просто давно не была в отпуске? Девушка в полосатом свитере у ноутбука и красный бумажный кораблик. Спроси у карт Таро. Бесплатно на nezhnoetaro.ru.">Карьера</a>
+  </section>
+  <p class="help">Нажми на рисунок, чтобы открыть PNG в полном размере.</p>
+  <details id="planner" open>
+    <summary>Деньги · Новый ежедневник · Опубликован вариант Б с котом</summary>
+    <section class="current" aria-label="Я хочу новый ежедневник или жизнь, в которой я всё успеваю?">
+      <a href="../../social/money/planner-girl.png"><img src="../../social/money/planner-girl.png" width="1024" height="1536" alt="Я хочу новый ежедневник или жизнь, в которой я всё успеваю? Девушка обнимает новый красный ежедневник. Рядом ещё пять. Спроси у карт Таро. Бесплатно на nezhnoetaro.ru"><span>А</span>Девушка</a>
+      <a href="../../social/money/planner-cat.png"><img src="../../social/money/planner-cat.png" width="1024" height="1536" alt="Я хочу новый ежедневник или жизнь, в которой я всё успеваю? Рыжий кот спит на стопке разноцветных ежедневников, свесив лапу. Спроси у карт Таро. Бесплатно на nezhnoetaro.ru"><span>Б</span>Коллаж с котом</a>
+    </section>
+  </details>
+  <details>
+  <summary>Карьера · сравнить подписи</summary>
+  <section class="current" aria-label="Я хочу сменить работу или просто давно не была в отпуске?">
+    <a href="../../social/work-or-vacation/cards-question.png"><img src="../../social/work-or-vacation/cards-question.png" width="1024" height="1536" alt="Девушка у ноутбука и бумажный кораблик. А что подскажут карты? Бесплатный расклад на nezhnoetaro.ru"><span>А</span>А что подскажут карты?</a>
+    <a href="../../social/work-or-vacation/ask-tarot.png"><img src="../../social/work-or-vacation/ask-tarot.png" width="1024" height="1536" alt="Девушка у ноутбука и бумажный кораблик. Спроси у карт Таро. Бесплатно на nezhnoetaro.ru"><span>Б</span>Спроси у карт Таро</a>
+  </section>
+  <p class="help">Для Pinterest и Telegram выбран вариант Б.</p>
+  </details>
+  <details>
+  <summary>Первые эскизы</summary>
+  <section aria-label="Первоначальные варианты оформления">
+    <a href="01-illustration.png"><img src="01-illustration.png" width="1024" height="1536" alt="Девушка за ноутбуком и красный бумажный кораблик"><span>01</span>Иллюстрация</a>
+    <a href="01b-mobile.png"><img src="01b-mobile.png" width="1024" height="1536" alt="Иллюстрация с короткой подписью «Сначала спроси себя»"><span>01Б</span>Короткая подпись</a>
+    <a href="02-photo.png"><img src="02-photo.png" width="1024" height="1536" alt="Пустой шезлонг под полосатым зонтом у моря"><span>02</span>Фотография</a>
+    <a href="03-poster.png"><img src="03-poster.png" width="1024" height="1536" alt="Из экрана ноутбука на клавиатуру выплёскивается волна"><span>03</span>Плакат</a>
+  </section>
+  </details>
+</main>
+</html>
